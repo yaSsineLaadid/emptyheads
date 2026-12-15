@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>EMPTY HEADS — Creative Studio</title>
-<link rel="icon" type="image/png" href="./assetes/logo/IICON.png">
+<link rel="icon" type="image/svg+xml" href="./assetes/logo/logo-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ body::after{content:'';position:fixed;inset:0;z-index:9000;pointer-events:none;o
 nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 2.5rem;height:90px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;transition:background .4s,border-color .4s}
 nav.stk{background:rgba(0,0,0,.95);backdrop-filter:blur(18px);border-bottom-color:var(--brd)}
 .nlogo{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:#fff}
-.nlogo-img{height:82px;width:auto;display:block;object-fit:contain}
+.nlogo-ic{height:40px;width:auto;display:block}.nlogo-wm{height:15px;width:auto;display:block}@media(max-width:640px){.nlogo-wm{display:none}}
 .nbadge{width:32px;height:32px;border:1px solid var(--stone);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.5rem;font-weight:700;letter-spacing:.05em;color:var(--stone)}
 .nwm{font-family:var(--fd);font-size:1.9rem;letter-spacing:.2em}
 .nlinks{display:flex;align-items:center;list-style:none}
@@ -58,7 +58,10 @@ nav.stk{background:rgba(0,0,0,.95);backdrop-filter:blur(18px);border-bottom-colo
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:2.5rem;padding-top:120px;position:relative;overflow:hidden}
 .hglow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 50% 50% at 10% 60%,rgba(184,168,152,.05) 0,transparent 70%)}
 .hero-video-wrap{position:absolute;inset:0;z-index:1;overflow:hidden;background:#000}
-.hero-video{width:100%;height:100%;object-fit:cover;display:block;opacity:.8}
+.hero-video{width:100%;height:100%;object-fit:cover;display:block;opacity:.8;transition:opacity 1.2s}
+.hero.gh-on .hero-video{opacity:.22}
+#gh{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;pointer-events:none;opacity:0;transition:opacity 1.6s}
+.hero.gh-on #gh{opacity:1}
 .hero-video-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.35) 100%)}
 .htagline{position:absolute;z-index:2;top:50%;left:2.5rem;right:2.5rem;transform:translateY(-50%);text-align:center;font-family:var(--fd);font-size:clamp(3rem,9vw,9rem);line-height:.85;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.6)}
 #tagCycle{display:inline-block;transition:opacity .25s ease}
@@ -215,6 +218,25 @@ section{padding:6.5rem 2.5rem}
 #music{background:#030406;padding:6.5rem 0 6.5rem 2.5rem;border-top:4px solid var(--acid)}
 .mc-hd{padding-right:2.5rem;margin-bottom:3rem}
 .mcwrap{overflow:hidden;width:100%}
+.tun{position:relative;height:620vh;margin:0 0 3rem -2.5rem;width:calc(100% + 2.5rem)}
+.tun-pin{position:sticky;top:0;height:100vh;overflow:hidden;background:#020203}
+#tunCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tun-hud{position:absolute;inset:0;pointer-events:none;font-family:var(--fm);color:#fff}
+.tun-tl{position:absolute;left:2.5rem;top:5.5rem;font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--fg2);display:flex;align-items:center;gap:.7rem}
+.tun-dot{width:7px;height:7px;background:var(--acid);box-shadow:0 0 12px var(--acid);animation:tdot 1.4s ease-in-out infinite}
+@keyframes tdot{50%{opacity:.25}}
+.tun-now{position:absolute;left:2.5rem;bottom:4.5rem;max-width:60vw}
+.tun-idx{font-family:var(--fd);font-size:clamp(3rem,7vw,6.5rem);line-height:.8;color:var(--acid);display:flex;align-items:baseline;gap:.4rem;text-shadow:0 0 30px rgba(198,241,53,.35)}
+.tun-idx small{font-size:.32em;color:var(--fg3)}
+.tun-name{font-family:var(--fd);font-size:clamp(2.6rem,6.5vw,6rem);line-height:.9;letter-spacing:.01em;margin-top:.3rem;transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1)}
+.tun-name.sw{opacity:0;transform:translateY(14px)}
+.tun-type{font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);margin-top:.8rem}
+.tun-bar{position:absolute;left:2.5rem;right:2.5rem;bottom:2.2rem;height:1px;background:rgba(255,255,255,.12)}
+.tun-bar i{display:block;height:100%;width:0;background:var(--acid);box-shadow:0 0 10px var(--acid)}
+.tun-cor{position:absolute;width:22px;height:22px;border:1px solid rgba(255,255,255,.35)}
+.tun-c1{top:5rem;right:2.5rem;border-left:0;border-bottom:0}.tun-c2{top:5rem;left:2.5rem;border-right:0;border-bottom:0;display:none}
+.tun-c3{bottom:3.4rem;right:2.5rem;border-left:0;border-top:0}.tun-c4{bottom:3.4rem;left:2.5rem;border-right:0;border-top:0;display:none}
+@media(max-width:700px){.tun-now{max-width:90vw;bottom:4rem;left:1.2rem}.tun-tl{left:1.2rem}.tun{margin-left:-1.2rem;width:calc(100% + 1.2rem)}}
 .mctrack{display:flex;animation:mcroll 36s linear infinite;background:transparent}
 .mctrack:hover{animation-play-state:paused}
 .mcc{flex-shrink:0;width:280px;margin-right:2px;cursor:pointer;position:relative;background:var(--bg);transition:transform .35s var(--ease)}
@@ -422,7 +444,7 @@ footer{background:var(--bg2);border-top:1px solid var(--brd);padding:3.5rem 2.5r
 
 <!-- LOADER -->
 <div id="ldr">
-  <div class="lw">EMPTY HEADS</div>
+  <div class="lw"><img src="./assetes/logo/logo-icon.svg" alt="" style="height:clamp(56px,9vw,96px);display:block;margin:0 auto 1.4rem"><img src="./assetes/logo/logo-word.png" alt="EMPTY HEADS" style="height:clamp(22px,3.4vw,38px);display:block;margin:0 auto"></div>
   <div class="ls">Creative Studio — Est. 2024</div>
   <div class="lb"></div>
 </div>
@@ -430,8 +452,7 @@ footer{background:var(--bg2);border-top:1px solid var(--brd);padding:3.5rem 2.5r
 <!-- NAV -->
 <nav id="nav">
   <a href="#" class="nlogo">
-    <img src="./assetes/logo/e1-transparent.png" alt="EMPTY HEADS" class="nlogo-img"
-      onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <img src="./assetes/logo/logo-icon.svg" alt="" class="nlogo-ic"><img src="./assetes/logo/logo-word.png" alt="EMPTY HEADS" class="nlogo-wm">
     <span style="display:none;align-items:center;gap:.7rem">
       <div class="nbadge">EH</div>
       <span class="nwm">EMPTY HEADS</span>
@@ -457,6 +478,7 @@ footer{background:var(--bg2);border-top:1px solid var(--brd);padding:3.5rem 2.5r
       <source src="./assetes/videos/hero-reel.mp4" type="video/mp4">
     </video>
   </div>
+  <canvas id="gh" aria-label="Glass head with an X-ray skull that shows under the cursor"></canvas>
   <h1 class="htagline">
     <span class="wl"><span>EMPTY</span></span>
     <span class="wl"><span id="tagCycle">YOUR HEAD</span></span>
@@ -680,7 +702,18 @@ footer{background:var(--bg2);border-top:1px solid var(--brd);padding:3.5rem 2.5r
   </div>
   <div class="sec-intro rv" style="padding-right:2.5rem"><p>A cover is the <strong>first thing someone sees</strong> before they hear a single note. We design artwork that makes people stop scrolling, save the track, and tell their friends about it — before they've even pressed play.</p><p>Every project starts with a listen. The mood, the tempo, the texture of the sound. We translate that into image, colour, type and composition until the visual hits as hard as the audio.</p></div>
   <div class="sec-pills rv" style="padding-right:2.5rem"><span class="sec-pill">Single Covers</span><span class="sec-pill">Album Artwork</span><span class="sec-pill">EP Sleeves</span><span class="sec-pill">Artist Visuals</span><span class="sec-pill">Typography</span><span class="sec-pill">Streaming Assets</span></div>
-  <div class="mcwrap"><div class="mctrack" id="musicTrack"></div></div>
+  <div class="tun" id="tun">
+    <div class="tun-pin">
+      <canvas id="tunCv" aria-label="3D tunnel gallery of EMPTY HEADS music covers; scroll to travel through it"></canvas>
+      <div class="tun-hud">
+        <div class="tun-tl"><span class="tun-dot"></span>Music tunnel — scroll to travel</div>
+        <div class="tun-now"><div class="tun-idx"><span id="tunI">01</span><small>/ 19</small></div><div class="tun-name" id="tunN">ARRI TAZAL</div><div class="tun-type" id="tunT">Single · Cover art by EMPTY HEADS</div></div>
+        <div class="tun-bar"><i id="tunP"></i></div>
+        <div class="tun-cor tun-c1"></div><div class="tun-cor tun-c2"></div><div class="tun-cor tun-c3"></div><div class="tun-cor tun-c4"></div>
+      </div>
+    </div>
+  </div>
+  <div class="mcwrap" id="mcFallback" style="display:none"><div class="mctrack" id="musicTrack"></div></div>
   <div class="sec-article" style="padding-right:2.5rem;border-top-color:#1c2210">
     <div class="sec-art-hl" style="color:var(--acid)">THE VISUAL<br>HALF OF THE TRACK.</div>
     <div class="sec-art-body">
@@ -1371,5 +1404,7 @@ document.addEventListener('mousemove',e=>{
 })();
 
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="./assetes/js/eh3d.js"></script>
 </body>
 </html>
