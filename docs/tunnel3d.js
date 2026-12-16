@@ -49,10 +49,10 @@ function plaque(name, i) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function create({ canvas, startPx, endPx }) {
+export function create({ canvas, startPx, endPx, TD = 1500, NST = 15 }) {
   let R;
   try { R = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: false, powerPreference: 'high-performance' }); } catch (e) { return null; }
-  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25; R.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), BG = new THREE.Color(0x0b0b0c); scene.background = BG; scene.fog = new THREE.FogExp2(0x0b0b0c, .018);
   const cam = new THREE.PerspectiveCamera(50, 1, .1, 300);
   const tint = new THREE.Color(0xF4EFE7), tintT = new THREE.Color(0xF4EFE7);
@@ -90,27 +90,38 @@ export function create({ canvas, startPx, endPx }) {
     const glows = [0, 1, 2, 3].map(() => { const s = new THREE.Sprite(glowMat); g.add(s); return s; });
     world.add(g); return { g, bars, glows, k: -1 };
   });
-  const lights = Array.from({ length: mobile ? 3 : 5 }, () => { const l = new THREE.PointLight(0xffffff, 70, 22, 1.4); world.add(l); return l; });
-  world.add(new THREE.HemisphereLight(0x9aa4b4, 0x060606, .22));
+  const lights = Array.from({ length: mobile ? 3 : 6 }, () => { const l = new THREE.PointLight(0xffffff, 140, 26, 1.2); world.add(l); return l; });
+  world.add(new THREE.HemisphereLight(0xb8c2d2, 0x0a0a0a, .55));
+  const key = new THREE.DirectionalLight(0xfff4e8, .35); key.position.set(0, 1, .4); world.add(key);
+  // soft light pools on the walls and floor (gallery wash), additive
+  const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    const g = x.createRadialGradient(128, 70, 4, 128, 128, 128); g.addColorStop(0, 'rgba(255,248,236,.9)'); g.addColorStop(.45, 'rgba(255,248,236,.22)'); g.addColorStop(1, 'rgba(255,248,236,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const floorPools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), poolMat, 90); world.add(floorPools);
 
   // cover gallery on both walls
   const span = Math.max(1, endPx - startPx), covers = [];
   const frameDark = new THREE.MeshStandardMaterial({ color: 0x141518, metalness: .85, roughness: .3 });
   const loader = new THREE.TextureLoader();
   COVERS.forEach(([name, slug], i) => {
-    const side = i % 2 ? 1 : -1, zPx = startPx + 700 + (i + .5) * (span - 700) / COVERS.length, g = new THREE.Group();
+    // between and opposite the wall panels: station k hangs on the right when k is even
+    const dz = (i * (NST - 1.5) / COVERS.length + .55) * TD, k = Math.round(dz / TD), side = k % 2 ? 1 : -1;
+    const zPx = startPx + dz, g = new THREE.Group();
     const fr = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .08), frameDark); g.add(fr);
     const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .5, emissive: 0xffffff, emissiveIntensity: 0 }));
     art.position.z = .045; g.add(art);
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .07, roughness: .04, clearcoat: 1 }));
     gl.position.z = .05; g.add(gl);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, .22), new THREE.MeshBasicMaterial({ transparent: true })); pl.visible = false; g.add(pl);
+    const wash = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), poolMat); wash.position.z = -.03; g.add(wash);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1, .05, .12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.45) })); g.add(lamp);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: gTex, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.position.z = -.2; g.add(halo);
     world.add(g);
     loader.load(`media/covers/${slug}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
       art.material.map = t; art.material.emissiveMap = t; art.material.color.set(0xffffff); art.material.emissiveIntensity = .3; art.material.needsUpdate = true; });
-    covers.push({ g, fr, art, gl, pl, halo, name, side, z: -zPx / U, act: 0 });
+    covers.push({ g, fr, art, gl, pl, halo, wash, lamp, name, side, z: -zPx / U, act: 0 });
   });
   document.fonts.ready.then(() => covers.forEach((c, i) => { c.pl.material.map = plaque(c.name, i); c.pl.material.needsUpdate = true; c.pl.visible = true; }));
 
@@ -145,8 +156,12 @@ export function create({ canvas, startPx, endPx }) {
     const cs = Math.min(HH * .78, 3.2);
     for (const c of covers) { c.fr.scale.set(cs * 1.1, cs * 1.1, 1); c.art.scale.set(cs, cs, 1); c.gl.scale.set(cs, cs, 1); c.pl.scale.set(cs * 1.1, cs * 1.1, 1);
       c.pl.position.set(0, -cs * .55 - cs * .14, .02); c.halo.scale.setScalar(cs * 2.2);
+      c.wash.scale.set(cs * 2.4, cs * 2.6, 1); c.wash.position.y = cs * .35; c.lamp.scale.x = cs * .7; c.lamp.position.set(0, cs * .62, .12);
       c.base = new THREE.Vector3(c.side * (HW - .08), -HH * .08, c.z); c.g.position.copy(c.base); c.g.rotation.y = -c.side * Math.PI / 2; }
     dust.scale.set(HW, HH, 1);
+    const pm = new THREE.Matrix4(), pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+    for (let i = 0; i < 90; i++) { pm.compose(new THREE.Vector3(0, -HH + .02, Z0 - i * SP / U), pq, new THREE.Vector3(HW * 1.6, SP / U * .9, 1)); floorPools.setMatrixAt(i, pm); }
+    floorPools.instanceMatrix.needsUpdate = true;
   }
   const target = new THREE.Vector3();
   function frame(zW, colHex, mx, my, t) {
