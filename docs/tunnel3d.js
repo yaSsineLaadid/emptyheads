@@ -42,11 +42,15 @@ function glowTex() {
   x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
 }
 function plaque(name, i) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 112; const x = c.getContext('2d');
-  x.fillStyle = 'rgba(10,10,11,.92)'; x.fillRect(0, 0, 512, 112); x.fillStyle = '#F4EFE7'; x.fillRect(0, 0, 6, 112);
-  x.fillStyle = '#F4EFE7'; x.font = '900 46px Archivo, sans-serif'; x.textBaseline = 'middle'; x.fillText(name.toUpperCase(), 26, 44);
-  x.fillStyle = 'rgba(244,239,231,.55)'; x.font = '600 22px "Pixelify Sans", monospace'; x.fillText(`cover ${String(i + 1).padStart(2, '0')}/19 · EMPTYHEADS`, 26, 86);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 318; const x = c.getContext('2d');
+  x.fillStyle = '#F4EFE7'; x.fillRect(0, 0, 512, 318);
+  x.fillStyle = '#161616'; x.font = '900 44px Archivo, sans-serif'; x.textBaseline = 'top'; x.fillText(name.toUpperCase(), 28, 30, 456);
+  x.font = '600 22px "Pixelify Sans", monospace'; x.fillStyle = 'rgba(22,22,22,.6)'; x.fillText(`Cover art · ${String(i + 1).padStart(2, '0')} of 19`, 28, 92);
+  x.fillRect(28, 136, 60, 3);
+  x.fillStyle = '#161616'; x.font = '400 22px Archivo, sans-serif';
+  ['Single cover for Moroccan rap.', 'One square, one idea, readable', 'at thumbnail size.'].forEach((l, k) => x.fillText(l, 28, 160 + k * 32));
+  x.font = '600 18px "Pixelify Sans", monospace'; x.fillStyle = 'rgba(22,22,22,.5)'; x.fillText('EMPTYHEADS', 28, 270);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
 export function create({ canvas, startPx, endPx, TD = 1500, NST = 15 }) {
@@ -113,7 +117,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15 }) {
     art.position.z = .045; g.add(art);
     const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .07, roughness: .04, clearcoat: 1 }));
     gl.position.z = .05; g.add(gl);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, .22), new THREE.MeshBasicMaterial({ transparent: true })); pl.visible = false; g.add(pl);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, .62), new THREE.MeshStandardMaterial({ transparent: true, roughness: .8 })); pl.visible = false; g.add(pl);
     const wash = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), poolMat); wash.position.z = -.03; g.add(wash);
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(1, .05, .12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.55, 1.45) })); g.add(lamp);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: gTex, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -155,7 +159,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15 }) {
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy], j) => { r.glows[j].position.set(sx * (HW - .05), sy * (HH - .05), 0); r.glows[j].scale.setScalar(1.6); }); }
     const cs = Math.min(HH * .78, 3.2);
     for (const c of covers) { c.fr.scale.set(cs * 1.1, cs * 1.1, 1); c.art.scale.set(cs, cs, 1); c.gl.scale.set(cs, cs, 1); c.pl.scale.set(cs * 1.1, cs * 1.1, 1);
-      c.pl.position.set(0, -cs * .55 - cs * .14, .02); c.halo.scale.setScalar(cs * 2.2);
+      c.pl.scale.set(cs * .62, cs * .62, 1); c.pl.position.set(cs * .95, -cs * .18, .02); c.halo.scale.setScalar(cs * 2.2);
       c.wash.scale.set(cs * 2.4, cs * 2.6, 1); c.wash.position.y = cs * .35; c.lamp.scale.x = cs * .7; c.lamp.position.set(0, cs * .62, .12);
       c.base = new THREE.Vector3(c.side * (HW - .08), -HH * .08, c.z); c.g.position.copy(c.base); c.g.rotation.y = -c.side * Math.PI / 2; }
     dust.scale.set(HW, HH, 1);
@@ -164,10 +168,11 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15 }) {
     floorPools.instanceMatrix.needsUpdate = true;
   }
   const target = new THREE.Vector3();
-  function frame(zW, colHex, mx, my, t) {
+  function frame(zW, colHex, yaw, dolly, t) {
     tintT.set(colHex); tint.lerp(tintT, .06); frameMat.color.copy(tint); glowMat.color.copy(tint); laneMat.color.copy(tint).multiplyScalar(.85);
     const cz = (PERS - zW) / U;
-    cam.position.set(mx * .4, -my * .3, cz); target.set(mx * .4, -my * .3, cz - 10); cam.lookAt(target);
+    const yr = yaw * Math.PI / 180, dl = dolly / U;
+    cam.position.set(Math.sin(yr) * dl, 0, cz - Math.cos(yr) * dl); cam.rotation.set(0, -yr, 0);
     // rings: recycle the ones ahead of the camera
     const r0 = Math.ceil((zW - PERS * .2) / SP);
     rings.forEach((r, n) => { const k = r0 + n; r.g.position.z = -k * SP / U; r.g.visible = true; });
@@ -178,9 +183,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15 }) {
     covers.forEach((c, i) => {
       const d = cz - 9 - c.z, ad = Math.abs(d); if (ad < bd && c.z < cz) { bd = ad; best = i; }
       const a = sstep(10, 1.5, ad); c.act += (a - c.act) * .08;
-      c.g.rotation.y = -c.side * (Math.PI / 2 - c.act * .55);
-      c.g.position.x = c.base.x - c.side * c.act * HW * .16;
-      if (c.art.material.map) c.art.material.emissiveIntensity = .26 + c.act * .5;
+      if (c.art.material.map) c.art.material.emissiveIntensity = .3 + c.act * .25;
       c.halo.material.opacity = c.act * .18;
     });
     if (best >= 0 && bd < 12) { if (best !== curHud) { curHud = best; hudI.textContent = `${String(best + 1).padStart(2, '0')}/19`; hudN.textContent = covers[best].name; }
