@@ -25,7 +25,7 @@ function star4(r, w) {
 
 export function create({ canvas, mobile, pts }) {
   let R; try { R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
-  R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
+  R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25; R.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(); scene.environment = studioEnv(R);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 60); cam.position.set(0, 0, 11);
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 4, 5); scene.add(key);
@@ -43,8 +43,8 @@ export function create({ canvas, mobile, pts }) {
 
   const chrome = new THREE.MeshPhysicalMaterial({ color: 0xeef0f3, metalness: 1, roughness: .07, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.7 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .03, transmission: 1, thickness: 1.4, ior: 1.46,
-    iridescence: .7, iridescenceIOR: 1.3, iridescenceThicknessRange: [120, 480], attenuationColor: new THREE.Color(0xd6ecff), attenuationDistance: 2.4,
-    specularIntensity: 1, envMapIntensity: 1.35, clearcoat: 1, clearcoatRoughness: .02 });
+    iridescence: 1, iridescenceIOR: 1.3, iridescenceThicknessRange: [120, 480], attenuationColor: new THREE.Color(0xd6ecff), attenuationDistance: 2.4,
+    specularIntensity: 1, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: .02 });
 
   // solid glass head with a chrome rim on its front and back faces (the logo outline)
   const curve = new THREE.CatmullRomCurve3(P, false, 'centripetal', .5);
@@ -99,7 +99,7 @@ export function create({ canvas, mobile, pts }) {
     R.render(scene, cam);
   })(0);
   return {
-    setPose({ sc, al, scan }) { S.sc = Math.max(.05, sc); S.al = al; S.scanT = scan; canvas.style.opacity = al > .002 ? Math.min(1, al) : 0; },
+    setPose({ sc, al, scan }) { S.sc = Math.max(.05, sc); S.al = al; S.scanT = scan; canvas.style.opacity = al > .002 ? Math.min(1, al * 2.2) : 0; },
     setActive(on) { S.on = on; },
   };
 }
