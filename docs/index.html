@@ -258,7 +258,7 @@ body.ennogl .enItem:hover{background:#F4EFE7;color:#070707}
 /* ---------- v8 tunnel ---------- */
 #tun{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 #tun3{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .6s}
-body:not(.inTun) #tun3{filter:brightness(.35)}
+
 .tHud{position:fixed;left:var(--pad,24px);bottom:22px;z-index:3;display:flex;align-items:baseline;gap:14px;color:#F4EFE7;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
 .tHud.on{opacity:1;transform:none}.tHud.off{opacity:0!important}
 .tHudI{font-family:var(--px);font-size:18px;opacity:.6}
@@ -272,22 +272,39 @@ body.inTun #gl{opacity:0}
 #tStage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective-origin:50% 50%}
 #tWorld{position:absolute;inset:0;transform-style:preserve-3d}
 #tunnel>.tAnchor{position:absolute!important;left:0;width:1px!important;height:1px!important;padding:0!important;margin:0!important;background:none!important;clip-path:none!important;display:block!important;pointer-events:none;z-index:auto!important}
+#lbox{position:fixed;inset:0;z-index:90;background:rgba(8,8,9,.82);backdrop-filter:blur(12px);display:grid;place-items:center;padding:4vmin;opacity:0;transition:opacity .45s}
+#lbox.on{opacity:1}
+.lbIn{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center;max-width:1200px;width:100%;transform:scale(.96);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+#lbox.on .lbIn{transform:none}
+.lbM{margin:0;border:22px solid;border-image:linear-gradient(135deg,#5a3f16,#e9c97c 18%,#8b6424 34%,#f7e2a2 50%,#7a5520 66%,#d9b05c 82%,#4e3612) 1;padding:18px;background:#F1ECE2;box-shadow:0 60px 120px -30px #000}
+.lbM img,.lbM video{display:block;width:100%;max-height:68vh;object-fit:contain;background:#000}
+.lbTx{color:#F4EFE7}.lbK{font-family:var(--px);font-size:18px;opacity:.7}.lbT{font-size:clamp(34px,4.4vw,64px);font-weight:900;text-transform:uppercase;line-height:.86;font-variation-settings:"wdth" 125;margin:10px 0 16px}
+.lbP{font-size:clamp(16px,1vw + 8px,20px);line-height:1.4;max-width:40ch}.lbX .more{display:inline-block;margin-top:18px;color:#F4EFE7}
+.lbC{position:absolute;top:-10px;right:-6px;width:48px;height:48px;border-radius:99px;border:2px solid rgba(244,239,231,.6);background:#111;color:#F4EFE7;font-size:26px;cursor:pointer}
+@media (max-width:820px){.lbIn{grid-template-columns:1fr}.lbC{top:-54px;right:0}}
 #tStage{touch-action:pan-y;cursor:grab}#tStage.grab{cursor:grabbing}
 .look{position:fixed;right:var(--pad,24px);bottom:22px;z-index:6;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .4s;color:#F4EFE7;font-family:var(--px);font-size:16px}
 body.inTun .look{opacity:1;pointer-events:auto}
 .look button{width:44px;height:44px;border-radius:99px;border:2px solid rgba(244,239,231,.6);background:rgba(17,17,18,.55);color:#F4EFE7;font:inherit;font-size:22px;cursor:pointer;backdrop-filter:blur(8px)}
 .look span{opacity:.7;margin-right:6px}
 #tWorld .portal{display:none}
-#tWorld .stCase .pMain{border:14px solid #151517;outline:1px solid rgba(255,255,255,.14);padding:14px;background:#EFE9DF;box-shadow:0 40px 80px -20px rgba(0,0,0,.85),0 0 0 1px #000 inset}
-#tWorld .stCase .pMain video,#tWorld .stCase .pMain img{border:1px solid rgba(0,0,0,.25)}
-#tWorld .stCase .pInfo{background:#F4EFE7;color:#161616;padding:clamp(16px,1.6vw,26px);align-self:center;box-shadow:0 20px 40px -18px rgba(0,0,0,.7)}
+#tWorld .stCase .pMain{position:relative;border:26px solid;border-image:linear-gradient(135deg,#5a3f16,#e9c97c 18%,#8b6424 34%,#f7e2a2 50%,#7a5520 66%,#d9b05c 82%,#4e3612) 1;padding:22px;background:#F1ECE2;
+ box-shadow:0 0 0 2px #2b1e0a,0 0 0 5px #b08a3f,0 50px 90px -24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(0,0,0,.25),inset 0 10px 22px rgba(0,0,0,.18)}
+#tWorld .stCase:nth-of-type(3n) .pMain{border-image:linear-gradient(135deg,#050506,#2a2a2e 40%,#0b0b0c 60%,#38383d) 1;box-shadow:0 0 0 2px #000,0 50px 90px -24px rgba(0,0,0,.9),inset 0 10px 22px rgba(0,0,0,.18)}
+#tWorld .stCase:nth-of-type(3n+1) .pMain{border-image:linear-gradient(135deg,#6d4b2a,#a77c4f 30%,#5c3d20 55%,#b38758 80%,#4a2f17) 1}
+#tWorld .stCase .pMain video,#tWorld .stCase .pMain img{box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+#tWorld .stCase .pMain::after{content:"";position:absolute;left:50%;top:-58px;width:46%;height:14px;transform:translateX(-50%);border-radius:7px 7px 3px 3px;background:linear-gradient(#e8d29a,#8c6a2c);box-shadow:0 30px 80px 30px rgba(255,236,200,.22)}
+#tWorld .stCase .pInfo{background:#F4EFE7;color:#161616;padding:clamp(16px,1.6vw,26px);align-self:center;box-shadow:0 20px 40px -18px rgba(0,0,0,.7);border-left:6px solid var(--c)}
 #tWorld .stCase .pInfo .scope li{border-color:rgba(0,0,0,.18)}
-#tWorld .stCase::before{content:"";position:absolute;inset:-12% -6% -10%;background:radial-gradient(60% 55% at 50% 30%,rgba(255,244,228,.16),transparent 70%);pointer-events:none}
-#tWorld .fly{transform:none!important;left:auto;right:-21%;width:17%;border:8px solid #151517;box-shadow:0 20px 40px -16px rgba(0,0,0,.8);visibility:visible!important;opacity:1!important}
+#tWorld .stCase .client{background:#111;color:#F4EFE7;display:inline-block;padding:4px 10px;justify-self:start}
+#tWorld .stCase::before{content:"";position:absolute;inset:-14% -8% -10%;background:radial-gradient(55% 50% at 40% 22%,rgba(255,240,215,.2),transparent 70%);pointer-events:none}
+#tWorld .fly{transform:none!important;left:auto;right:-22%;width:17%;border:12px solid;border-image:linear-gradient(135deg,#5a3f16,#e9c97c 30%,#8b6424 60%,#d9b05c) 1;padding:8px;background:#F1ECE2;box-shadow:0 30px 50px -18px rgba(0,0,0,.85);visibility:visible!important;opacity:1!important}
 #tWorld .fly:nth-of-type(1){top:2%}#tWorld .fly:nth-of-type(2){top:36%}#tWorld .fly:nth-of-type(3){top:70%}
 #tWorld .flip .fly{right:auto;left:-21%}
 .st{position:absolute;left:50%;top:50%;width:min(1240px,90vw);height:min(760px,82svh);transform-style:preserve-3d;pointer-events:none;visibility:hidden;color:#F4EFE7;will-change:transform,opacity}
 .st.on{pointer-events:auto}
+#tWorld .st{pointer-events:auto}
+#tWorld .pMain,#tWorld .fly{cursor:zoom-in}
 .portal{position:absolute;inset:-3%;border:2px solid var(--c);box-shadow:0 0 80px -20px var(--c),inset 0 0 80px -30px var(--c);pointer-events:none}
 .portal::before,.portal::after{content:"";position:absolute;width:30px;height:30px;border:6px solid var(--c)}
 .portal::before{left:-8px;top:-8px;border-right:0;border-bottom:0}
@@ -345,7 +362,8 @@ body.inTun .look{opacity:1;pointer-events:auto}
 <div id="peek" aria-hidden="true"></div>
 <canvas id="tun" aria-hidden="true"></canvas>
 <canvas id="tun3" aria-hidden="true"></canvas>
-<div class="look" aria-label="Gallery view"><span>drag to look · scroll to walk</span><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button></div>
+<div class="look" aria-label="Gallery view"><span>drag 360° · tap a frame · scroll to walk</span><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="0" aria-label="Reset view">⟲</button></div>
+<div id="lbox" hidden role="dialog" aria-modal="true" aria-label="Artwork"><div class="lbIn"><figure class="lbM"></figure><div class="lbTx"><p class="lbK"></p><h3 class="lbT"></h3><p class="lbP"></p><div class="lbX"></div></div><button class="lbC" type="button" aria-label="Close">×</button></div></div>
 <div id="gl" aria-hidden="true"><canvas id="glc"></canvas><canvas id="ghc"></canvas></div>
 
 <header class="bar">
@@ -411,7 +429,7 @@ body.inTun .look{opacity:1;pointer-events:auto}
         </section>
         <footer id="foot" class="stFoot">
           <div class="mark" id="mark" aria-label="EMPTYHEADS"></div>
-          <div class="fine"><span>Die empty.</span><span>Casablanca</span><span>© 2026 EMPTYHEADS</span></div>
+          <div class="fine"><span>Die empty.</span><span>Casablanca</span><span>© 2026 EMPTYHEADS</span><span>Head scan: Lee Perry-Smith, CC BY 3.0</span></div>
         </footer>
       </div>
     </div>
@@ -567,7 +585,7 @@ let tSig = '';
 function tFrame() {
   const nT = absTop(tun), nM = Math.max(1, tun.offsetHeight - innerHeight), sig = nT + '|' + nM; if (sig !== tSig) { tSig = sig; tLayout(); }
   const p = clamp((scrollTop() - tTop) / tMax), q = p * (NST - 1), k = Math.min(NST - 2, Math.floor(q)), f = q - k;
-  camZ = q >= NST - 1 ? TD * (NST - 1) : TD * (k + sstep(.1, .9, f));
+  camZ = TD * Math.min(q, NST - 1);
   let act = -1;
   for (let i = 0; i < NST; i++) {
     const s = ST[i], zr = camZ - i * TD, vis = zr > -TD * 3.6 && zr < PERS * .85;
@@ -591,28 +609,55 @@ function tFrame() {
   return { p, act };
 }
 /* look around: drag turns the head, pinch / ctrl+wheel / buttons zoom */
-const LOOK = { yaw: 0, drag: 0, dragT: 0, dolly: 0, dollyT: 0, last: 0, down: null };
+const LOOK = { yaw: 0, user: 0, vel: 0, dolly: 0, dollyT: 0, last: -1e9, down: null, moved: 0 };
 const tStage = $("#tStage");
-tStage.addEventListener("pointerdown", e => { if (e.target.closest("a,button,input,textarea,video")) return; LOOK.down = { x: e.clientX, id: e.pointerId, d: LOOK.dragT }; tStage.classList.add("grab"); });
-addEventListener("pointermove", e => { if (!LOOK.down || LOOK.down.id !== e.pointerId) return; LOOK.dragT = clamp(LOOK.down.d + (e.clientX - LOOK.down.x) * .18, -95, 95); LOOK.last = performance.now(); });
-const lookUp = () => { LOOK.down = null; tStage.classList.remove("grab"); };
+tStage.addEventListener("pointerdown", e => { if (e.button > 0 || e.target.closest("input,textarea,button,select")) return;
+  LOOK.down = { x: e.clientX, px: e.clientX, id: e.pointerId, t: performance.now() }; LOOK.moved = 0; LOOK.vel = 0; });
+addEventListener("pointermove", e => { const d = LOOK.down; if (!d || d.id !== e.pointerId) return;
+  const dx = e.clientX - d.px; d.px = e.clientX; LOOK.moved += Math.abs(dx);
+  if (LOOK.moved > 6) { tStage.classList.add("grab"); LOOK.user += dx * .22; LOOK.vel = dx * .22; LOOK.last = performance.now(); } }, { passive: true });
+const lookUp = e => { if (!LOOK.down) return; const tap = LOOK.moved <= 6; LOOK.down = null; tStage.classList.remove("grab"); if (tap && e && e.type === "pointerup") tapAt(e); };
 addEventListener("pointerup", lookUp); addEventListener("pointercancel", lookUp);
-tStage.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); LOOK.dollyT = clamp(LOOK.dollyT - e.deltaY * 4, 0, PERS * .7); LOOK.last = performance.now(); }, { passive: false });
+tStage.addEventListener("click", e => { if (LOOK.moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+tStage.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); LOOK.dollyT = clamp(LOOK.dollyT - e.deltaY * 4, 0, PERS * .75); }, { passive: false });
 addEventListener("keydown", e => { if (!document.body.classList.contains("inTun") || e.target.closest("input,textarea")) return;
-  if (e.key === "ArrowLeft") LOOK.dragT = clamp(LOOK.dragT - 15, -95, 95); else if (e.key === "ArrowRight") LOOK.dragT = clamp(LOOK.dragT + 15, -95, 95);
-  else if (e.key === "+" || e.key === "=") LOOK.dollyT = clamp(LOOK.dollyT + 180, 0, PERS * .7); else if (e.key === "-") LOOK.dollyT = clamp(LOOK.dollyT - 180, 0, PERS * .7); else return;
-  LOOK.last = performance.now(); });
-document.addEventListener("click", e => { const z = e.target.closest("[data-zoom]"); if (!z) return; LOOK.dollyT = clamp(LOOK.dollyT + (+z.dataset.zoom) * 220, 0, PERS * .7); LOOK.last = performance.now(); });
+  if (e.key === "ArrowLeft") LOOK.vel = -9; else if (e.key === "ArrowRight") LOOK.vel = 9;
+  else if (e.key === "+" || e.key === "=") LOOK.dollyT = clamp(LOOK.dollyT + 180, 0, PERS * .75); else if (e.key === "-") LOOK.dollyT = clamp(LOOK.dollyT - 180, 0, PERS * .75);
+  else if (e.key === "0") { LOOK.dollyT = 0; LOOK.last = -1e9; } else return; LOOK.last = performance.now(); });
+document.addEventListener("click", e => { const z = e.target.closest("[data-zoom]"); if (!z) return;
+  if (z.dataset.zoom === "0") { LOOK.dollyT = 0; LOOK.last = -1e9; return; } LOOK.dollyT = clamp(LOOK.dollyT + (+z.dataset.zoom) * 220, 0, PERS * .75); });
+const angWrap = a => ((a + 540) % 360) - 180;
 function lookFrame() {
-  // the head turns toward the panel you are walking past, unless you dragged a moment ago
-  let auto = 0; if (lastAct >= 0 && lastAct < NST - 1) { const zr = camZ - lastAct * TD, side = lastAct % 2 ? -1 : 1; auto = side * Math.atan2(innerWidth * .56, Math.max(60, PERS - zr)) * 57.3 * .85; }
-  const idle = performance.now() - LOOK.last > 2600;
-  if (idle && !LOOK.down) { LOOK.dragT *= .96; LOOK.dollyT *= .97; }
-  LOOK.drag += (LOOK.dragT - LOOK.drag) * .08; LOOK.dolly += (LOOK.dollyT - LOOK.dolly) * .08;
-  const inTun = document.body.classList.contains("inTun");
-  LOOK.yaw += ((inTun ? auto : 0) + LOOK.drag - LOOK.yaw) * .06;
+  // free 360: drag (with inertia) is yours; after 5 s idle the view eases back toward the room you're passing
+  if (!LOOK.down) { LOOK.user += LOOK.vel; LOOK.vel *= .92; }
+  let auto = 0; if (lastAct >= 0 && lastAct < NST - 1) { const zr = camZ - lastAct * TD, side = lastAct % 2 ? -1 : 1; auto = side * Math.atan2(innerWidth * .56, Math.max(60, PERS * 1.05 - zr)) * 57.3 * .9; }
+  const inTun = document.body.classList.contains("inTun"), idle = performance.now() - LOOK.last > 5000 && !LOOK.down && Math.abs(LOOK.vel) < .05;
+  const target = idle ? (inTun ? auto : 0) : LOOK.user;
+  if (idle) LOOK.user = LOOK.yaw;
+  LOOK.yaw += angWrap(target - LOOK.yaw) * (idle ? .035 : .2);
+  LOOK.dolly += (LOOK.dollyT - LOOK.dolly) * .1;
   world.style.transform = `translateZ(${PERS}px) translateZ(${LOOK.dolly.toFixed(1)}px) rotateY(${LOOK.yaw.toFixed(2)}deg) translateZ(${-PERS}px)`;
 }
+/* tap: open what you tapped — a framed work on a wall, or a music cover */
+function tapAt(e) {
+  if (!document.body.classList.contains("inTun")) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (el && el.closest("a,button,input,textarea,label")) return;
+  const fig = el && el.closest(".pMain,.fly");
+  if (fig) { const st = fig.closest(".st"), img = fig.querySelector("img,video"), name = st.querySelector(".pName")?.textContent || "";
+    openBox({ src: img.tagName === "VIDEO" ? (img.dataset.src || img.src) : img.src, video: img.tagName === "VIDEO", poster: img.poster, title: name,
+      kick: st.querySelector(".client")?.textContent || "", text: st.querySelector(".lead")?.textContent || "", more: st.querySelector(".more")?.outerHTML || "" }); return; }
+  if (T3) { const c = T3.pick(e.clientX, e.clientY); if (c) openBox({ src: c.src, title: c.name, kick: `Cover art · ${String(c.i + 1).padStart(2, "0")} of 19`, text: "Single cover for Moroccan rap. One square, one idea, readable at thumbnail size.", more: `<a class="more" href="#case-music" data-case="music">See the music case</a>` }); }
+}
+const box = $("#lbox");
+function openBox(o) {
+  box.querySelector(".lbM").innerHTML = o.video ? `<video src="${o.src}" poster="${o.poster || ""}" autoplay muted loop playsinline controls></video>` : `<img src="${o.src}" alt="${o.title}">`;
+  box.querySelector(".lbK").textContent = o.kick; box.querySelector(".lbT").textContent = o.title; box.querySelector(".lbP").textContent = o.text; box.querySelector(".lbX").innerHTML = o.more;
+  box.hidden = false; requestAnimationFrame(() => box.classList.add("on")); if (lenis) lenis.stop(); box.querySelector(".lbC").focus();
+}
+function closeBox() { box.classList.remove("on"); if (lenis) lenis.start(); setTimeout(() => { box.hidden = true; box.querySelector(".lbM").innerHTML = ""; }, 450); }
+box.addEventListener("click", e => { if (e.target === box || e.target.closest(".lbC")) closeBox(); else if (e.target.closest("a")) closeBox(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !box.hidden) closeBox(); });
 
 /* tunnel walls */
 const tc = $("#tun"), tg = tc.getContext("2d");
@@ -643,10 +688,11 @@ function drawTunnel(zW, colHex) {
     tg.strokeStyle = `rgba(${rgb},${(Math.min(1, s * 2) * .55).toFixed(3)})`; tg.lineWidth = Math.max(1, 2.2 * s); tg.beginPath(); tg.moveTo(x, y); tg.lineTo(x2, y2); tg.stroke(); }
 }
 
-let T3 = null, GH = null;
-import("./ghead.js?v=4").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; document.body.classList.add("ghok"); } }).catch(() => {});
-import("./tunnel3d.js?v=4").then(M => {
-  const t = M.create({ canvas: $("#tun3"), startPx: tTop * 1.3, endPx: tTop * 1.3 + TD * (NST - 1), TD, NST });
+let T3 = null, GH = null, tDim = .3;
+import("./ghead.js?v=5").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; document.body.classList.add("ghok"); } }).catch(() => {});
+import("./tunnel3d.js?v=5").then(M => {
+  const rooms = ST.map(s => (s.el.querySelector(".pName,.tTitle,h3,h2")?.textContent || "EMPTYHEADS").replace(/\s+/g, " ").trim().slice(0, 28));
+  const t = M.create({ canvas: $("#tun3"), startPx: tTop * 1.3, endPx: tTop * 1.3 + TD * (NST - 1), TD, NST, rooms });
   if (!t) return;
   t.size(PERS); addEventListener("resize", () => t.size(PERS));
   T3 = t; $("#tun").style.display = "none"; $("#tun3").style.opacity = 1;
@@ -695,12 +741,14 @@ form.addEventListener("submit", e => {
       hero.setPose({ sc: lerp(.16, 1, inn) * lerp(1, 3, out), al: inn * (1 - out), tiles: GH ? 0 : 1 });
       hero.setActive(tr.top < vh * 1.1 && tr.bottom > -40); }
     if (GH) { const inn = reduce ? 1 : sstep(-.16, .05, pp), out = reduce ? 0 : sstep(.88, 1.02, pp);
-      GH.setPose({ sc: lerp(.3, 1, inn) * lerp(1, 2.6, out), al: inn * (1 - out), scan: sstep(.18, .8, pp) }); GH.setActive(tr.top < vh * 1.1 && tr.bottom > -40); }
+      const fly = sstep(.82, 1.04, pp);
+      GH.setPose({ sc: lerp(.3, 1, inn), al: inn * (1 - sstep(.96, 1.06, pp)), scan: sstep(.18, .78, pp), out: fly });
+      $("#gl").style.clipPath = reduce ? "" : `inset(${((1 - inn) * 30).toFixed(2)}% ${((1 - inn) * 34).toFixed(2)}% ${((1 - inn) * 34).toFixed(2)}% ${((1 - inn) * 34).toFixed(2)}% round ${((1 - inn) * 28).toFixed(1)}px)`; GH.setActive(tr.top < vh * 1.1 && tr.bottom > -40); }
     const inTun = ur.top < vh * .3; body.classList.toggle("inTun", inTun);
     const r = tFrame(), en = body.classList.contains("inEn") && $("#enTrack").getBoundingClientRect().bottom > vh * 1.02;
     const tCol = inTun && r.act >= 0 ? ST[r.act].color : (inTun && lastAct >= 0 ? ST[lastAct].color : "#F4EFE7");
     lookFrame();
-    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, LOOK.yaw, LOOK.dolly, performance.now() / 1000); }
+    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { tDim += ((inTun ? 1 : .3) - tDim) * .05; T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, LOOK.yaw, LOOK.dolly, performance.now() / 1000, tDim); } }
     else if (!en) drawTunnel(scrollTop() * 1.3, tCol);
   }, 0);
 })();
