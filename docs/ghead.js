@@ -32,6 +32,13 @@ export function create({ canvas, mobile, pts }) {
   const rim = new THREE.DirectionalLight(0x9ED8FF, 1.6); rim.position.set(4, 1, -4); scene.add(rim);
 
   const root = new THREE.Group(), head = new THREE.Group(); root.add(head); scene.add(root);
+  const bdC = document.createElement('canvas'); bdC.width = 1024; bdC.height = 640; { const x = bdC.getContext('2d');
+    x.fillStyle = '#111112'; x.fillRect(0, 0, 1024, 640);
+    for (const [cx, cy, r, c] of [[700, 190, 340, 'rgba(255,94,84,.32)'], [560, 470, 380, 'rgba(18,131,235,.30)'], [690, 300, 220, 'rgba(244,239,231,.16)'], [860, 520, 260, 'rgba(123,97,255,.18)']]) {
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 1024, 640); }
+    x.strokeStyle = 'rgba(244,239,231,.05)'; x.lineWidth = 1; for (let i = 0; i <= 1024; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 640); x.stroke(); } for (let j = 0; j <= 640; j += 64) { x.beginPath(); x.moveTo(0, j); x.lineTo(1024, j); x.stroke(); } }
+  const bdT = new THREE.CanvasTexture(bdC); bdT.colorSpace = THREE.SRGBColorSpace;
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bdT, toneMapped: false })); backdrop.position.z = -7; scene.add(backdrop);
   const P = (pts && pts.length ? pts : [[228, 800], [140, 600], [80, 420], [120, 200], [300, 40], [500, 200], [540, 500], [526, 800]]).map(([x, y]) => new THREE.Vector3((x - 300) / 200, (420 - y) / 200, 0));
 
   const chrome = new THREE.MeshPhysicalMaterial({ color: 0xeef0f3, metalness: 1, roughness: .07, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.7 });
@@ -39,26 +46,30 @@ export function create({ canvas, mobile, pts }) {
     iridescence: .7, iridescenceIOR: 1.3, iridescenceThicknessRange: [120, 480], attenuationColor: new THREE.Color(0xd6ecff), attenuationDistance: 2.4,
     specularIntensity: 1, envMapIntensity: 1.35, clearcoat: 1, clearcoatRoughness: .02 });
 
-  // chrome profile line (the logo's outline) as a tube
+  // solid glass head with a chrome rim on its front and back faces (the logo outline)
   const curve = new THREE.CatmullRomCurve3(P, false, 'centripetal', .5);
-  head.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 420, .075, 28, false), chrome));
-  for (const end of [P[0], P[P.length - 1]]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(.075, 24, 16), chrome); cap.position.copy(end); head.add(cap); }
-
-  // hollow glass volume inside the line
-  const shape = new THREE.Shape(); const sp = curve.getSpacedPoints(160);
+  const shape = new THREE.Shape(); const sp = curve.getSpacedPoints(200);
   sp.forEach((v, i) => i ? shape.lineTo(v.x, v.y) : shape.moveTo(v.x, v.y)); shape.closePath();
-  const hole = new THREE.Path(); const c0 = new THREE.Vector2(); sp.forEach(v => c0.add(new THREE.Vector2(v.x, v.y))); c0.divideScalar(sp.length);
-  sp.forEach((v, i) => { const q = new THREE.Vector2(v.x, v.y).sub(c0).multiplyScalar(.8).add(c0); i ? hole.lineTo(q.x, q.y) : hole.moveTo(q.x, q.y); });
-  shape.holes.push(hole);   // an empty head: a glass shell, nothing inside
-  const body = new THREE.ExtrudeGeometry(shape, { depth: .42, bevelEnabled: true, bevelThickness: .16, bevelSize: .06, bevelSegments: 10, curveSegments: 64, steps: 1 });
-  body.translate(0, 0, -.21);
-  const shell = new THREE.Mesh(body, glass); head.add(shell);
+  const c0 = new THREE.Vector2(); sp.forEach(v => c0.add(new THREE.Vector2(v.x, v.y))); c0.divideScalar(sp.length);
+  const D = .5, BV = .22;
+  const body = new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: true, bevelThickness: BV, bevelSize: .1, bevelOffset: -.1, bevelSegments: 14, curveSegments: 80, steps: 1 });
+  body.translate(0, 0, -D / 2); body.computeVertexNormals();
+  head.add(new THREE.Mesh(body, glass));
+  for (const z of [D / 2 + BV * .55, -D / 2 - BV * .55]) {
+    const c = new THREE.CatmullRomCurve3(P.map(v => new THREE.Vector3(v.x, v.y, z)), false, 'centripetal', .5);
+    head.add(new THREE.Mesh(new THREE.TubeGeometry(c, 420, .055, 24, false), chrome));
+  }
+  // neck cut: a chrome bar closing the bottom, like the logo's flat base
+  const nb = new THREE.Mesh(new THREE.CapsuleGeometry(.05, Math.abs(P[P.length - 1].x - P[0].x), 8, 24), chrome);
+  nb.rotation.z = Math.PI / 2; nb.position.set((P[0].x + P[P.length - 1].x) / 2, P[0].y, D / 2 + BV * .55); head.add(nb);
+  head.position.set(-c0.x, -c0.y, 0);
+  const headPivot = new THREE.Group(); root.remove(head); headPivot.add(head); root.add(headPivot);
 
   // chrome orbit ring and star
-  const ringG = new THREE.Group(); ringG.position.set(c0.x + .05, c0.y - .35, 0); ringG.rotation.set(1.18, .28, -.62); head.add(ringG);
+  const ringG = new THREE.Group(); ringG.position.set(c0.x + .05, c0.y - .3, 0); ringG.rotation.set(1.18, .28, -.62); head.add(ringG);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, .05, 24, 260), chrome); ring.scale.set(1, .62, 1); ringG.add(ring);
   const star = new THREE.Mesh(new THREE.ExtrudeGeometry(star4(.36, .085), { depth: .06, bevelEnabled: true, bevelThickness: .05, bevelSize: .03, bevelSegments: 6 }), chrome);
-  star.geometry.center(); star.position.set(1.75, 2.05, .2); head.add(star);
+  star.geometry.center(); star.position.set(c0.x + 1.75, c0.y + 1.75, .25); head.add(star);
   // a few glass "thought" pixels floating out of the empty head
   const px = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .16), i % 3 ? glass : chrome);
     m.userData = { a: Math.random() * 6.28, r: .3 + Math.random() * .6, s: .3 + Math.random() * .5, y: Math.random() }; head.add(m); return m; });
@@ -67,7 +78,8 @@ export function create({ canvas, mobile, pts }) {
   addEventListener('pointermove', e => { M.tx = e.clientX / innerWidth - .5; M.ty = e.clientY / innerHeight - .5; }, { passive: true });
   let cx = .66, cy = .47;
   function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2)); R.setSize(w, h, false);
-    cam.aspect = w / h; cam.updateProjectionMatrix(); const wide = w / h > 1.05; cx = wide ? .66 : .5; cy = wide ? .47 : .58; }
+    cam.aspect = w / h; cam.updateProjectionMatrix(); const wide = w / h > 1.05; cx = wide ? .68 : .5; cy = wide ? .5 : .6;
+    const bh = 2 * Math.tan(cam.fov * Math.PI / 360) * (cam.position.z + 7); backdrop.scale.set(bh * cam.aspect * 1.05, bh * 1.05, 1); }
   size(); addEventListener('resize', size);
   let alive = 0;
   (function loop(now) {
@@ -77,10 +89,10 @@ export function create({ canvas, mobile, pts }) {
     M.x += (M.tx - M.x) * .06; M.y += (M.ty - M.y) * .06; S.scan += (S.scanT - S.scan) * .08;
     const visH = 2 * Math.tan(cam.fov * Math.PI / 360) * cam.position.z, visW = visH * cam.aspect;
     root.position.set((cx - .5) * visW, (.5 - cy) * visH, 0);
-    const sc = S.sc * (cam.aspect > 1.05 ? 1 : .78) * (.85 + .15 * alive);
+    const sc = S.sc * (cam.aspect > 1.05 ? .78 : .62) * (.85 + .15 * alive);
     root.scale.setScalar(sc);
-    head.rotation.set(M.y * .35 + Math.sin(t * .6) * .04, M.x * .9 + S.scan * Math.PI * .9 + Math.sin(t * .35) * .12, Math.sin(t * .5) * .03);
-    head.position.y = Math.sin(t * .8) * .06;
+    headPivot.rotation.set(M.y * .3 + Math.sin(t * .6) * .04, -.32 + M.x * .8 + S.scan * Math.PI * .9 + Math.sin(t * .35) * .1, Math.sin(t * .5) * .03);
+    headPivot.position.y = Math.sin(t * .8) * .06;
     ring.rotation.z = t * .25; star.rotation.z = t * .9; star.rotation.y = Math.sin(t * .7) * .5;
     px.forEach((m, i) => { const u = m.userData, k = (t * u.s * .12 + u.y + S.scan) % 1;
       m.position.set(c0.x + Math.cos(u.a + t * .3) * u.r, c0.y + .4 + k * 2.6, Math.sin(u.a + t * .3) * u.r * .5); m.rotation.set(t * u.s, t * u.s * .7, 0); m.scale.setScalar((1 - k) * (.6 + S.scan)); });

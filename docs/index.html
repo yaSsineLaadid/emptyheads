@@ -258,6 +258,7 @@ body.ennogl .enItem:hover{background:#F4EFE7;color:#070707}
 /* ---------- v8 tunnel ---------- */
 #tun{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 #tun3{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .6s}
+body:not(.inTun) #tun3{filter:brightness(.35)}
 .tHud{position:fixed;left:var(--pad,24px);bottom:22px;z-index:3;display:flex;align-items:baseline;gap:14px;color:#F4EFE7;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
 .tHud.on{opacity:1;transform:none}.tHud.off{opacity:0!important}
 .tHudI{font-family:var(--px);font-size:18px;opacity:.6}
