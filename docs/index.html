@@ -524,7 +524,7 @@ if (fine) { const dot = $("#dot"); let tx = -99, ty = -99;
 const wipe = $("#wipe"), wipeB = $("b", wipe);
 let busy = false;
 function goCase(id) {
-  const t = document.getElementById("case-" + id); if (!t || busy) return;
+  const t = document.getElementById("case-" + id); if (!t || busy) return; faceSoon();
   const w = WORK.find(x => x.m === id), c = CASES[id];
   if (reduce) { scrollToY(absTop(t), true); return; }
   busy = true;
@@ -541,9 +541,11 @@ function goCase(id) {
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("a[data-case]"); if (a) { e.preventDefault(); goCase(a.dataset.case); return; }
-  const g = e.target.closest("a[data-go]"); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.go); if (t) scrollToY(absTop(t)); return; }
-  const top = e.target.closest('a[href="#top"]'); if (top) { e.preventDefault(); scrollToY(0); }
+  const g = e.target.closest("a[data-go]"); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.go); if (t) { faceSoon(); scrollToY(absTop(t)); } return; }
+  const top = e.target.closest('a[href="#top"]'); if (top) { e.preventDefault(); scrollToY(0); return; }
+  const h = e.target.closest('a[href^="#"]'); if (h && h.getAttribute("href").length > 1) { const t = document.getElementById(h.getAttribute("href").slice(1)); if (t) { e.preventDefault(); faceSoon(); scrollToY(absTop(t)); } }
 });
+function faceSoon() { if (typeof LOOK !== "undefined") { LOOK.last = -1e9; LOOK.vel = 0; LOOK.snap = performance.now(); } }
 let msgTouched = false; const msg = $("#msg"), note = $("#note"); const userThoughts = [];
 
 /* ======================== TUNNEL ======================== */
@@ -577,7 +579,7 @@ function tLayout() {
   tTop = absTop(tun); tMax = Math.max(1, tun.offsetHeight - innerHeight);
   ST.forEach((s, i) => { if (!s.anchorId) return; let a = document.getElementById(s.anchorId);
     if (!a) { a = document.createElement("i"); a.id = s.anchorId; a.className = "tAnchor"; a.setAttribute("aria-hidden", "true"); tun.appendChild(a); }
-    a.style.top = (tMax * Math.max(0, i - .05) / (NST - 1)).toFixed(0) + "px"; });
+    a.style.top = (tMax * Math.min(NST - 1, i + (i ? PERS * .5 / TD : 0)) / (NST - 1)).toFixed(0) + "px"; });
 }
 tLayout(); addEventListener("resize", tLayout); addEventListener("load", tLayout); setTimeout(tLayout, 800);
 let lastAct = -1, camZ = 0;
@@ -609,7 +611,7 @@ function tFrame() {
   return { p, act };
 }
 /* look around: drag turns the head, pinch / ctrl+wheel / buttons zoom */
-const LOOK = { yaw: 0, user: 0, vel: 0, dolly: 0, dollyT: 0, last: -1e9, down: null, moved: 0 };
+const LOOK = { yaw: 0, user: 0, vel: 0, dolly: 0, dollyT: 0, last: -1e9, down: null, moved: 0, snap: 0 };
 const tStage = $("#tStage");
 tStage.addEventListener("pointerdown", e => { if (e.button > 0 || e.target.closest("input,textarea,button,select")) return;
   LOOK.down = { x: e.clientX, px: e.clientX, id: e.pointerId, t: performance.now() }; LOOK.moved = 0; LOOK.vel = 0; });
@@ -634,7 +636,7 @@ function lookFrame() {
   const inTun = document.body.classList.contains("inTun"), idle = performance.now() - LOOK.last > 5000 && !LOOK.down && Math.abs(LOOK.vel) < .05;
   const target = idle ? (inTun ? auto : 0) : LOOK.user;
   if (idle) LOOK.user = LOOK.yaw;
-  LOOK.yaw += angWrap(target - LOOK.yaw) * (idle ? .035 : .2);
+  LOOK.yaw += angWrap(target - LOOK.yaw) * (idle ? (performance.now() - LOOK.snap < 2500 ? .09 : .035) : .2);
   LOOK.dolly += (LOOK.dollyT - LOOK.dolly) * .1;
   world.style.transform = `translateZ(${PERS}px) translateZ(${LOOK.dolly.toFixed(1)}px) rotateY(${LOOK.yaw.toFixed(2)}deg) translateZ(${-PERS}px)`;
 }
