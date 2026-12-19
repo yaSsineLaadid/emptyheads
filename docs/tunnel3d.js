@@ -215,7 +215,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15, rooms = []
   }
   const target = new THREE.Vector3();
   function frame(zW, colHex, yaw, dolly, t, dim = 1) {
-    R.toneMappingExposure = .45 + .8 * dim;
+    R.toneMappingExposure = .1 + 1.15 * dim;
     tintT.set(colHex); tint.lerp(tintT, .06); frameMat.color.copy(tint); glowMat.color.copy(tint); laneMat.color.copy(tint).multiplyScalar(.85);
     const cz = (PERS - zW) / U;
     const yr = yaw * Math.PI / 180, dl = dolly / U;

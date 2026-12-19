@@ -62,7 +62,7 @@ export function create({ canvas, mobile }) {
   const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.3, .012, 12, 300), chrome); ring2.scale.set(1, .6, 1); ringG.add(ring2);
   const star = new THREE.Mesh(new THREE.ExtrudeGeometry(star4(.34, .08), { depth: .06, bevelEnabled: true, bevelThickness: .05, bevelSize: .03, bevelSegments: 8 }), chrome);
   star.geometry.center(); star.position.set(1.55, 1.75, .3); pivot.add(star);
-  const px = Array.from({ length: 12 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.13, .13, .13), i % 3 ? glass : chrome);
+  const px = Array.from({ length: 22 }, (_, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.13, .13, .13), i % 3 ? glass : chrome);
     m.userData = { a: Math.random() * 6.28, r: .25 + Math.random() * .55, s: .35 + Math.random() * .5, y: Math.random() }; pivot.add(m); return m; });
 
   const M = { x: 0, y: 0, tx: 0, ty: 0 }, S = { sc: 1, al: 1, scan: 0, scanT: 0, out: 0, outT: 0, on: true };
@@ -82,11 +82,11 @@ export function create({ canvas, mobile }) {
     root.position.set((cx - .5) * visW * (1 - S.out), (.5 - cy) * visH * (1 - S.out), 0);
     cam.position.z = CAMZ - o * (CAMZ - .6);
     root.scale.setScalar(S.sc * (cam.aspect > 1.05 ? 1 : .8) * (.8 + .2 * (1 - Math.pow(1 - alive, 3))));
-    pivot.rotation.set(M.y * .35 + Math.sin(t * .6) * .03, -.25 + M.x * .9 + S.scan * Math.PI * .85 * (1 - S.out) + Math.sin(t * .35) * .08, Math.sin(t * .5) * .025);
+    pivot.rotation.set(M.y * .35 + Math.sin(t * .6) * .03, -.25 + M.x * .9 + S.scan * .7 * (1 - S.out) + Math.sin(t * .35) * .08, Math.sin(t * .5) * .025);
     pivot.position.y = Math.sin(t * .8) * .05;
     ring.rotation.z = t * .22; ring2.rotation.z = -t * .12; star.rotation.z = t * .9; star.rotation.y = Math.sin(t * .7) * .6;
     px.forEach(m => { const u = m.userData, k = (t * u.s * .12 + u.y + S.scan) % 1;
-      m.position.set(Math.cos(u.a + t * .3) * u.r, .6 + k * 2.4, Math.sin(u.a + t * .3) * u.r * .6); m.rotation.set(t * u.s, t * u.s * .7, 0); m.scale.setScalar((1 - k) * (.5 + S.scan)); });
+      m.position.set(Math.cos(u.a + t * .3) * u.r, .6 + k * 2.4, Math.sin(u.a + t * .3) * u.r * .6); m.rotation.set(t * u.s, t * u.s * .7, 0); m.scale.setScalar((1 - k) * (.5 + S.scan * 1.6)); });
     R.render(scene, cam);
   })(0);
   return {

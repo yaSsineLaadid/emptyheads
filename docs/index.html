@@ -240,7 +240,8 @@ body.enok #enStage{background-image:none}
 .enItem{position:absolute;left:0;top:0;color:transparent;text-decoration:none;pointer-events:none;font-family:var(--px)}
 #enMenu.on .enItem{pointer-events:auto}
 .enItem:focus-visible{outline:3px solid #F4EFE7;outline-offset:2px}
-#enFade{position:absolute;inset:0;z-index:2;background:#111112;opacity:0;pointer-events:none}
+#enFade{position:absolute;inset:0;z-index:2;background:radial-gradient(70% 60% at 50% 48%,#eaf6ff 0%,#9ccbe6 22%,#2a4a5c 52%,#111112 80%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+#enFade::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
 #enLoad{position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#070707;font-family:var(--px);font-size:20px;transition:opacity .9s,visibility .9s}
 #enLoad i{display:block;width:min(260px,60vw);height:3px;background:rgba(244,239,231,.15)}
 #enLoad b{display:block;height:100%;width:0;background:#F4EFE7}
@@ -691,8 +692,8 @@ function drawTunnel(zW, colHex) {
 }
 
 let T3 = null, GH = null, tDim = .3;
-import("./ghead.js?v=5").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; document.body.classList.add("ghok"); } }).catch(() => {});
-import("./tunnel3d.js?v=5").then(M => {
+import("./ghead.js?v=6").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; document.body.classList.add("ghok"); } }).catch(() => {});
+import("./tunnel3d.js?v=6").then(M => {
   const rooms = ST.map(s => (s.el.querySelector(".pName,.tTitle,h3,h2")?.textContent || "EMPTYHEADS").replace(/\s+/g, " ").trim().slice(0, 28));
   const t = M.create({ canvas: $("#tun3"), startPx: tTop * 1.3, endPx: tTop * 1.3 + TD * (NST - 1), TD, NST, rooms });
   if (!t) return;
@@ -744,13 +745,14 @@ form.addEventListener("submit", e => {
       hero.setActive(tr.top < vh * 1.1 && tr.bottom > -40); }
     if (GH) { const inn = reduce ? 1 : sstep(-.16, .05, pp), out = reduce ? 0 : sstep(.88, 1.02, pp);
       const fly = sstep(.82, 1.04, pp);
-      GH.setPose({ sc: lerp(.3, 1, inn), al: inn * (1 - sstep(.96, 1.06, pp)), scan: sstep(.18, .78, pp), out: fly });
-      $("#gl").style.clipPath = reduce ? "" : `inset(${((1 - inn) * 30).toFixed(2)}% ${((1 - inn) * 34).toFixed(2)}% ${((1 - inn) * 34).toFixed(2)}% ${((1 - inn) * 34).toFixed(2)}% round ${((1 - inn) * 28).toFixed(1)}px)`; GH.setActive(tr.top < vh * 1.1 && tr.bottom > -40); }
+      const inn2 = reduce ? 1 : sstep(-.34, -.02, pp);
+      GH.setPose({ sc: lerp(.45, 1, inn2), al: inn2 * (1 - sstep(.96, 1.06, pp)), scan: sstep(.18, .78, pp), out: fly });
+      $("#gl").style.clipPath = reduce ? "" : `inset(${((1 - inn2) * 22).toFixed(2)}% ${((1 - inn2) * 26).toFixed(2)}% ${((1 - inn2) * 26).toFixed(2)}% ${((1 - inn2) * 26).toFixed(2)}% round ${((1 - inn2) * 36).toFixed(1)}px)`; GH.setActive(tr.top < vh * 1.6 && tr.bottom > -40); }
     const inTun = ur.top < vh * .3; body.classList.toggle("inTun", inTun);
     const r = tFrame(), en = body.classList.contains("inEn") && $("#enTrack").getBoundingClientRect().bottom > vh * 1.02;
     const tCol = inTun && r.act >= 0 ? ST[r.act].color : (inTun && lastAct >= 0 ? ST[lastAct].color : "#F4EFE7");
     lookFrame();
-    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { tDim += ((inTun ? 1 : .3) - tDim) * .05; T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, LOOK.yaw, LOOK.dolly, performance.now() / 1000, tDim); } }
+    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { const tT = sstep(tTop - vh * 1.4, tTop + vh * .2, sT); tDim += (lerp(.12, 1, tT) - tDim) * .15; T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, LOOK.yaw, LOOK.dolly, performance.now() / 1000, tDim); } }
     else if (!en) drawTunnel(scrollTop() * 1.3, tCol);
   }, 0);
 })();
@@ -811,7 +813,8 @@ heroScroll();
     copy.style.opacity = (sst(.24, .33, f.p) * (1 - sst(.46, .54, f.p))).toFixed(3);
     if (!mobile) copy.style.transform = `translateY(calc(-50% + ${((1 - sst(.24, .36, f.p)) * 5).toFixed(2)}vh))`;
     hint.style.opacity = (sst(.85, 1, f.intro) * (1 - sst(.01, .05, f.p))).toFixed(3);
-    fade.style.opacity = sst(.91, .995, f.p).toFixed(3);
+    fade.style.opacity = (sst(.86, .94, f.p) * (1 - sst(.95, 1, f.p))).toFixed(3);
+    stage.style.opacity = (1 - sst(.93, 1, f.p)).toFixed(3);
     if (wasOn !== f.menuOn) { wasOn = f.menuOn; menuEl.classList.toggle("on", f.menuOn); items.forEach(a => a.tabIndex = f.menuOn ? 0 : -1); if (!f.menuOn && api) api.setHover(-1); }
     if (f.menuOn) items.forEach((a, i) => { const b = f.boxes[i]; a.style.transform = `translate(${b[0].toFixed(1)}px,${b[1].toFixed(1)}px)`; a.style.width = b[2].toFixed(1) + "px"; a.style.height = b[3].toFixed(1) + "px"; });
   }
