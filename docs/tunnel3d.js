@@ -128,7 +128,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15, rooms = []
   const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     const g = x.createRadialGradient(128, 70, 4, 128, 128, 128); g.addColorStop(0, 'rgba(255,248,236,.9)'); g.addColorStop(.45, 'rgba(255,248,236,.22)'); g.addColorStop(1, 'rgba(255,248,236,0)');
     x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
-  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false });
   const floorPools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), poolMat, 90); world.add(floorPools);
 
   // cover gallery on both walls
@@ -149,7 +149,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15, rooms = []
     const fr = gilded(i % 3 === 2 ? lacquer : gold); g.add(fr);
     const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .5, emissive: 0xffffff, emissiveIntensity: 0 }));
     art.position.z = .045; g.add(art);
-    const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .07, roughness: .04, clearcoat: 1 }));
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .035, roughness: .04, clearcoat: 1 }));
     gl.position.z = .05; g.add(gl);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, .62), new THREE.MeshStandardMaterial({ transparent: true, roughness: .8 })); pl.visible = false; g.add(pl);
     const wash = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), poolMat); wash.position.z = -.03; g.add(wash);
@@ -230,7 +230,7 @@ export function create({ canvas, startPx, endPx, TD = 1500, NST = 15, rooms = []
     covers.forEach((c, i) => {
       const d = cz - 9 - c.z, ad = Math.abs(d); if (ad < bd && c.z < cz) { bd = ad; best = i; }
       const a = sstep(10, 1.5, ad); c.act += (a - c.act) * .08;
-      if (c.art.material.map) c.art.material.emissiveIntensity = .3 + c.act * .25;
+      if (c.art.material.map) c.art.material.emissiveIntensity = .16 + c.act * .12;
       c.halo.material.opacity = c.act * .18;
     });
     if (best >= 0 && bd < 12) { if (best !== curHud) { curHud = best; hudI.textContent = `${String(best + 1).padStart(2, '0')}/19`; hudN.textContent = covers[best].name; }
