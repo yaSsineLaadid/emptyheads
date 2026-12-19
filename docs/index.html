@@ -260,7 +260,7 @@ body.ennogl .enItem:hover{background:#F4EFE7;color:#070707}
 #tun{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
 #tun3{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .6s}
 
-.tHud{position:fixed;left:var(--pad,24px);bottom:22px;z-index:3;display:flex;align-items:baseline;gap:14px;color:#F4EFE7;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.tHud{position:fixed;left:var(--pad,24px);bottom:22px;max-width:calc(100vw - 260px);z-index:3;display:flex;align-items:baseline;gap:14px;color:#F4EFE7;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
 .tHud.on{opacity:1;transform:none}.tHud.off{opacity:0!important}
 .tHudI{font-family:var(--px);font-size:18px;opacity:.6}
 .tHudN{font-weight:900;font-variation-settings:"wdth" 125;text-transform:uppercase;font-size:clamp(20px,2.2vw,34px);letter-spacing:.01em}
@@ -274,6 +274,7 @@ body.inTun #gl{opacity:0}
 #tWorld{position:absolute;inset:0;transform-style:preserve-3d}
 #tunnel>.tAnchor{position:absolute!important;left:0;width:1px!important;height:1px!important;padding:0!important;margin:0!important;background:none!important;clip-path:none!important;display:block!important;pointer-events:none;z-index:auto!important}
 #lbox{position:fixed;inset:0;z-index:90;background:rgba(8,8,9,.82);backdrop-filter:blur(12px);display:grid;place-items:center;padding:4vmin;opacity:0;transition:opacity .45s}
+#lbox[hidden]{display:none!important}#lbox:not(.on){pointer-events:none}
 #lbox.on{opacity:1}
 .lbIn{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center;max-width:1200px;width:100%;transform:scale(.96);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 #lbox.on .lbIn{transform:none}
@@ -288,6 +289,7 @@ body.inTun #gl{opacity:0}
 body.inTun .look{opacity:1;pointer-events:auto}
 .look button{width:44px;height:44px;border-radius:99px;border:2px solid rgba(244,239,231,.6);background:rgba(17,17,18,.55);color:#F4EFE7;font:inherit;font-size:22px;cursor:pointer;backdrop-filter:blur(8px)}
 .look span{opacity:.7;margin-right:6px}
+@media (max-width:1100px){.look span{display:none}}
 #tWorld .portal{display:none}
 #tWorld .stCase .pMain{position:relative;border:26px solid;border-image:linear-gradient(135deg,#5a3f16,#e9c97c 18%,#8b6424 34%,#f7e2a2 50%,#7a5520 66%,#d9b05c 82%,#4e3612) 1;padding:22px;background:#F1ECE2;
  box-shadow:0 0 0 2px #2b1e0a,0 0 0 5px #b08a3f,0 50px 90px -24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(0,0,0,.25),inset 0 10px 22px rgba(0,0,0,.18)}
@@ -300,6 +302,8 @@ body.inTun .look{opacity:1;pointer-events:auto}
 #tWorld .stCase .client{background:#111;color:#F4EFE7;display:inline-block;padding:4px 10px;justify-self:start}
 #tWorld .stCase::before{content:"";position:absolute;inset:-14% -8% -10%;background:radial-gradient(55% 50% at 40% 22%,rgba(255,240,215,.2),transparent 70%);pointer-events:none}
 #tWorld .fly{transform:none!important;left:auto;right:-22%;width:17%;border:12px solid;border-image:linear-gradient(135deg,#5a3f16,#e9c97c 30%,#8b6424 60%,#d9b05c) 1;padding:8px;background:#F1ECE2;box-shadow:0 30px 50px -18px rgba(0,0,0,.85);visibility:inherit!important;opacity:1!important}
+#tWorld .pName,#tWorld .tTitle,#tWorld h3{word-break:keep-all;overflow-wrap:normal;hyphens:none}
+#tWorld .stCase .pName{font-size:clamp(40px,5.2vw,96px)}
 #tWorld .fly:nth-of-type(1){top:2%}#tWorld .fly:nth-of-type(2){top:36%}#tWorld .fly:nth-of-type(3){top:70%}
 #tWorld .flip .fly{right:auto;left:-21%}
 .st{position:absolute;left:50%;top:50%;width:min(1240px,90vw);height:min(760px,82svh);transform-style:preserve-3d;pointer-events:none;visibility:hidden;color:#F4EFE7;will-change:transform,opacity}
@@ -572,7 +576,7 @@ addSt(mk("stTitle", `<h2 class="tTitle">What we take<br>off your head.</h2><p cl
   const el = mk("stDesk", `<div class="portal"></div><h3>${h}</h3><p>${p}</p><div class="tags">${tags.map(t => `<span>${t}</span>`).join("")}</div>`); el.style.setProperty("--c", col); addSt(el, col); });
 addSt($("#brief-st"), "#FF5E54", "contact");
 addSt($("#foot"), "#F4EFE7");
-const NST = ST.length, TD = mobile ? 1100 : 1500, PERS = mobile ? 700 : 1000, WSC = mobile ? .62 : .74;
+const NST = ST.length, TD = mobile ? 1100 : 1500, PERS = mobile ? 700 : 1000, WSC = mobile ? .56 : .64;
 $("#tStage").style.perspective = PERS + "px";
 tun.style.height = ((NST - 1) * (mobile ? 95 : 110) + 100) + "vh";
 let tTop = 0, tMax = 1;
@@ -633,7 +637,7 @@ const angWrap = a => ((a + 540) % 360) - 180;
 function lookFrame() {
   // free 360: drag (with inertia) is yours; after 5 s idle the view eases back toward the room you're passing
   if (!LOOK.down) { LOOK.user += LOOK.vel; LOOK.vel *= .92; }
-  let auto = 0; if (lastAct >= 0 && lastAct < NST - 1) { const zr = camZ - lastAct * TD, side = lastAct % 2 ? -1 : 1; auto = side * Math.atan2(innerWidth * .56, Math.max(60, PERS * 1.05 - zr)) * 57.3 * .9; }
+  let auto = 0; if (lastAct >= 0 && lastAct < NST - 1) { const zr = camZ - lastAct * TD, side = lastAct % 2 ? -1 : 1; auto = side * Math.atan2(innerWidth * .56, Math.max(60, PERS * 1.05 - zr)) * 57.3 * .78; }
   const inTun = document.body.classList.contains("inTun"), idle = performance.now() - LOOK.last > 5000 && !LOOK.down && Math.abs(LOOK.vel) < .05;
   const target = idle ? (inTun ? auto : 0) : LOOK.user;
   if (idle) LOOK.user = LOOK.yaw;
