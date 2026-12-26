@@ -360,6 +360,32 @@ body.inTun .look{opacity:1;pointer-events:auto}
 .stContact h2{font-size:min(7.6vw,12.5svh)}
 .stContact .brief textarea{min-height:3.6em}
 .stContact form.brief{gap:16px}
+
+/* ---------- v9 fixes ---------- */
+#tWorld .portal{display:block!important}
+#tWorld .st:not(.on){pointer-events:none!important}
+#tWorld .st:not(.stFoot):not(.stContact){background:rgba(11,11,12,.97)!important}
+#tWorld .stCase .pMain,#tWorld .stCase:nth-of-type(n) .pMain{border:2px solid var(--c)!important;border-image:none!important;padding:0!important;background:#000!important;box-shadow:none!important}
+#tWorld .stCase .pMain::after,#tWorld .stCase::before{display:none!important}
+#tWorld .stCase .pInfo{background:none!important;color:#F4EFE7!important;padding:0!important;box-shadow:none!important;border-left:0!important;align-self:start!important}
+#tWorld .stCase .pInfo .scope li{border-color:rgba(244,239,231,.25)!important}
+#tWorld .stCase .client{background:none!important;color:var(--c)!important;padding:0!important}
+#tWorld .stCase .fly,#tWorld .flip .fly{transform:translate(-50%,-50%) translate3d(calc(var(--x) * 1vw),calc(var(--y) * 1vh),calc(var(--z) * 1px))!important;left:50%!important;right:auto!important;top:50%!important;width:clamp(140px,16vw,270px)!important;border:2px solid var(--c)!important;border-image:none!important;padding:0!important;background:#000!important;box-shadow:none!important;visibility:var(--fv,visible)!important;opacity:var(--fo,1)!important}
+
+#enTrack{height:340vh;height:340svh}
+#track{height:340vh;height:340svh}
+@media (max-width:820px){#enTrack{height:300vh;height:300svh}#track{height:320vh;height:320svh}}
+#stage{background:transparent!important}
+#tWorld{transform:none!important}
+.st{width:min(1120px,80vw)!important;height:min(700px,76svh)!important}
+.stFoot{width:96vw!important}
+.stFoot .mark{font-size:min(9.2vw,17svh)!important;white-space:nowrap}
+.stFoot .fine{flex-wrap:wrap;justify-content:center;gap:8px 28px;text-align:center}
+.pMain,.fly{cursor:zoom-in}
+.tHud,.look{display:none!important}
+#count{opacity:0}
+body.ghok #count{opacity:1}
+@media (max-width:820px){.stFoot .mark{font-size:8.6vw!important}.st{width:92vw!important;height:84svh!important}}
 </style>
 </head>
 <body>
@@ -368,9 +394,8 @@ body.inTun .look{opacity:1;pointer-events:auto}
 <div id="peek" aria-hidden="true"></div>
 <canvas id="tun" aria-hidden="true"></canvas>
 <canvas id="tun3" aria-hidden="true"></canvas>
-<div class="look" aria-label="Gallery view"><span>drag 360° · tap a frame · scroll to walk</span><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="0" aria-label="Reset view">⟲</button></div>
 <div id="lbox" hidden role="dialog" aria-modal="true" aria-label="Artwork"><div class="lbIn"><figure class="lbM"></figure><div class="lbTx"><p class="lbK"></p><h3 class="lbT"></h3><p class="lbP"></p><div class="lbX"></div></div><button class="lbC" type="button" aria-label="Close">×</button></div></div>
-<div id="gl" aria-hidden="true"><canvas id="glc"></canvas><canvas id="ghc"></canvas></div>
+<div id="gl" aria-hidden="true"><canvas id="ghc"></canvas></div>
 
 <header class="bar">
   <a class="logo" href="#top" aria-label="EMPTYHEADS, back to top">
@@ -558,7 +583,7 @@ let msgTouched = false; const msg = $("#msg"), note = $("#note"); const userThou
 const tun = $("#tunnel"), world = $("#tWorld"), ST = [];
 const lum = hex => { const n = parseInt(hex.slice(1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255); };
 const mk = (cls, html) => { const e = document.createElement("section"); e.className = cls; e.innerHTML = html; return e; };
-function addSt(el, color, anchorId) { el.classList.add("st"); world.appendChild(el); ST.push({ el, color, anchorId, gal: [...el.querySelectorAll(".fly")], vids: [...el.querySelectorAll("video")], v: 0 }); }
+function addSt(el, color, anchorId) { el.classList.add("st"); el.style.display = "none"; world.appendChild(el); ST.push({ el, color, anchorId, gal: [...el.querySelectorAll(".fly")], vids: [...el.querySelectorAll("video")], v: 0 }); }
 addSt(mk("stWork", `<p class="tKick">Selected work</p><h2 class="tTitle">Eight projects.<br>Keep going in.</h2><ol class="tList">${WORK.map(w => `<li><a href="#case-${w.m}" data-case="${w.m}">${w.name}</a></li>`).join("")}</ol>`), "#F4EFE7", "work");
 WORK.forEach((w, i) => {
   const c = CASES[w.m], col = lum(c.bg) < 70 ? "#F4EFE7" : c.bg, side = i % 2 ? -1 : 1;
@@ -579,13 +604,13 @@ addSt($("#brief-st"), "#FF5E54", "contact");
 addSt($("#foot"), "#F4EFE7");
 const NST = ST.length, TD = mobile ? 1100 : 1500, PERS = mobile ? 700 : 1000, WSC = mobile ? .56 : .64;
 $("#tStage").style.perspective = PERS + "px";
-tun.style.height = ((NST - 1) * (mobile ? 95 : 110) + 100) + "vh";
+tun.style.height = ((NST - 1) * (mobile ? 80 : 88) + 100) + "vh";
 let tTop = 0, tMax = 1;
 function tLayout() {
   tTop = absTop(tun); tMax = Math.max(1, tun.offsetHeight - innerHeight);
   ST.forEach((s, i) => { if (!s.anchorId) return; let a = document.getElementById(s.anchorId);
     if (!a) { a = document.createElement("i"); a.id = s.anchorId; a.className = "tAnchor"; a.setAttribute("aria-hidden", "true"); tun.appendChild(a); }
-    a.style.top = (tMax * Math.min(NST - 1, i + (i ? PERS * .5 / TD : 0)) / (NST - 1)).toFixed(0) + "px"; });
+    a.style.top = (tMax * Math.max(0, i - .05) / (NST - 1)).toFixed(0) + "px"; });
 }
 tLayout(); addEventListener("resize", tLayout); addEventListener("load", tLayout); setTimeout(tLayout, 800);
 let lastAct = -1, camZ = 0;
@@ -593,21 +618,16 @@ let tSig = '';
 function tFrame() {
   const nT = absTop(tun), nM = Math.max(1, tun.offsetHeight - innerHeight), sig = nT + '|' + nM; if (sig !== tSig) { tSig = sig; tLayout(); }
   const p = clamp((scrollTop() - tTop) / tMax), q = p * (NST - 1), k = Math.min(NST - 2, Math.floor(q)), f = q - k;
-  camZ = TD * Math.min(q, NST - 1);
+  camZ = (q >= NST - 1 ? TD * (NST - 1) : TD * (k + sstep(.12, .88, f))) - (mobile ? 0 : PERS * .3);
   let act = -1;
   for (let i = 0; i < NST; i++) {
     const s = ST[i], zr = camZ - i * TD, vis = zr > -TD * 3.6 && zr < PERS * .85;
     if (!vis) { if (s.v) { s.el.style.visibility = "hidden"; s.el.style.display = "none"; s.v = 0; } continue; }
     if (!s.v) { s.el.style.visibility = "visible"; s.el.style.display = ""; s.v = 1; }
-    if (i === NST - 1) {   // footer: far wall at the tunnel exit
-      s.el.style.transform = `translate3d(-50%,-50%,${zr.toFixed(1)}px)`;
-      s.el.style.opacity = (sstep(-TD * 3.6, -TD * 2, zr) * (1 - sstep(PERS * .04, PERS * .32, zr))).toFixed(3);
-    } else {               // fixed on a wall, like a framed piece in a gallery
-      const side = i % 2 ? -1 : 1;
-      s.el.style.transform = `translate3d(-50%,-50%,${zr.toFixed(1)}px) translateX(${(side * innerWidth * .56).toFixed(1)}px) rotateY(${-side * 90}deg) scale(${WSC})`;
-      s.el.style.opacity = (sstep(-TD * 3.6, -TD * 2.2, zr) * (1 - sstep(PERS * 1.5, PERS * 2.2, zr))).toFixed(3);
-    }
-    if (Math.abs(zr - PERS * .55) < TD * .5) act = i;
+    s.el.style.transform = `translate3d(-50%,-50%,${zr.toFixed(1)}px)`;
+    s.el.style.opacity = (sstep(-TD * 3.6, -TD * 2, zr) * (1 - sstep(PERS * .04, PERS * .32, zr))).toFixed(3);
+    for (const g of s.gal) { const z2 = zr + +g.dataset.z; g.style.setProperty("--fv", z2 < PERS * .9 ? "visible" : "hidden"); g.style.setProperty("--fo", (1 - sstep(PERS * .45, PERS * .88, z2)).toFixed(3)); }
+    if (Math.abs(zr) < TD * .3) act = i;
 
   }
   if (act !== lastAct) { lastAct = act;
@@ -616,46 +636,14 @@ function tFrame() {
   }
   return { p, act };
 }
-/* look around: drag turns the head, pinch / ctrl+wheel / buttons zoom */
-const LOOK = { yaw: 0, user: 0, vel: 0, dolly: 0, dollyT: 0, last: -1e9, down: null, moved: 0, snap: 0 };
 const tStage = $("#tStage");
-tStage.addEventListener("pointerdown", e => { if (e.button > 0 || e.target.closest("input,textarea,button,select")) return; if (!e.target.closest("a")) e.preventDefault();
-  LOOK.down = { x: e.clientX, px: e.clientX, id: e.pointerId, t: performance.now() }; LOOK.moved = 0; LOOK.vel = 0; });
-addEventListener("pointermove", e => { const d = LOOK.down; if (!d || d.id !== e.pointerId) return;
-  const dx = e.clientX - d.px; d.px = e.clientX; LOOK.moved += Math.abs(dx);
-  if (LOOK.moved > 6) { tStage.classList.add("grab"); LOOK.user += dx * .22; LOOK.vel = dx * .22; LOOK.last = performance.now(); } }, { passive: true });
-const lookUp = e => { if (!LOOK.down) return; const tap = LOOK.moved <= 6; LOOK.down = null; tStage.classList.remove("grab"); if (tap && e && e.type === "pointerup") tapAt(e); };
-addEventListener("pointerup", lookUp); addEventListener("pointercancel", lookUp);
-tStage.addEventListener("click", e => { if (LOOK.moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
-tStage.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); LOOK.dollyT = clamp(LOOK.dollyT - e.deltaY * 4, 0, PERS * .75); }, { passive: false });
-addEventListener("keydown", e => { if (!document.body.classList.contains("inTun") || e.target.closest("input,textarea")) return;
-  if (e.key === "ArrowLeft") LOOK.vel = -9; else if (e.key === "ArrowRight") LOOK.vel = 9;
-  else if (e.key === "+" || e.key === "=") LOOK.dollyT = clamp(LOOK.dollyT + 180, 0, PERS * .75); else if (e.key === "-") LOOK.dollyT = clamp(LOOK.dollyT - 180, 0, PERS * .75);
-  else if (e.key === "0") { LOOK.dollyT = 0; LOOK.last = -1e9; } else return; LOOK.last = performance.now(); });
-document.addEventListener("click", e => { const z = e.target.closest("[data-zoom]"); if (!z) return;
-  if (z.dataset.zoom === "0") { LOOK.dollyT = 0; LOOK.last = -1e9; return; } LOOK.dollyT = clamp(LOOK.dollyT + (+z.dataset.zoom) * 220, 0, PERS * .75); });
-const angWrap = a => ((a + 540) % 360) - 180;
-function lookFrame() {
-  // free 360: drag (with inertia) is yours; after 5 s idle the view eases back toward the room you're passing
-  if (!LOOK.down) { LOOK.user += LOOK.vel; LOOK.vel *= .92; }
-  let auto = 0; if (lastAct >= 0 && lastAct < NST - 1) { const zr = camZ - lastAct * TD, side = lastAct % 2 ? -1 : 1; auto = side * Math.atan2(innerWidth * .56, Math.max(60, PERS * 1.05 - zr)) * 57.3 * .78; }
-  const inTun = document.body.classList.contains("inTun"), idle = performance.now() - LOOK.last > 5000 && !LOOK.down && Math.abs(LOOK.vel) < .05;
-  const target = idle ? (inTun ? auto : 0) : LOOK.user;
-  if (idle) LOOK.user = LOOK.yaw;
-  LOOK.yaw += angWrap(target - LOOK.yaw) * (idle ? (performance.now() - LOOK.snap < 2500 ? .09 : .035) : .2);
-  LOOK.dolly += (LOOK.dollyT - LOOK.dolly) * .1;
-  world.style.transform = `translateZ(${PERS}px) translateZ(${LOOK.dolly.toFixed(1)}px) rotateY(${LOOK.yaw.toFixed(2)}deg) translateZ(${-PERS}px)`;
-}
+tStage.addEventListener("click", e => { if (e.target.closest("a,button,input,textarea,label")) return; const fig = e.target.closest(".pMain,.fly"); if (fig) tapAt(fig); });
 /* tap: open what you tapped — a framed work on a wall, or a music cover */
-function tapAt(e) {
+function tapAt(fig) {
   if (!document.body.classList.contains("inTun")) return;
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  if (el && el.closest("a,button,input,textarea,label")) return;
-  const fig = el && el.closest(".pMain,.fly");
-  if (fig) { const st = fig.closest(".st"), img = fig.querySelector("img,video"), name = st.querySelector(".pName")?.textContent || "";
-    openBox({ src: img.tagName === "VIDEO" ? (img.dataset.src || img.src) : img.src, video: img.tagName === "VIDEO", poster: img.poster, title: name,
-      kick: st.querySelector(".client")?.textContent || "", text: st.querySelector(".lead")?.textContent || "", more: st.querySelector(".more")?.outerHTML || "" }); return; }
-  if (T3) { const c = T3.pick(e.clientX, e.clientY); if (c) openBox({ src: c.src, title: c.name, kick: `Cover art · ${String(c.i + 1).padStart(2, "0")} of 19`, text: "Single cover for Moroccan rap. One square, one idea, readable at thumbnail size.", more: `<a class="more" href="#case-music" data-case="music">See the music case</a>` }); }
+  const st = fig.closest(".st"), img = fig.querySelector("img,video"), name = st.querySelector(".pName")?.textContent || "";
+  openBox({ src: img.tagName === "VIDEO" ? (img.dataset.src || img.src) : img.src, video: img.tagName === "VIDEO", poster: img.poster, title: name,
+    kick: st.querySelector(".client")?.textContent || "", text: st.querySelector(".lead")?.textContent || "", more: st.querySelector(".more")?.outerHTML || "" });
 }
 const box = $("#lbox");
 function openBox(o) {
@@ -696,19 +684,18 @@ function drawTunnel(zW, colHex) {
     tg.strokeStyle = `rgba(${rgb},${(Math.min(1, s * 2) * .55).toFixed(3)})`; tg.lineWidth = Math.max(1, 2.2 * s); tg.beginPath(); tg.moveTo(x, y); tg.lineTo(x2, y2); tg.stroke(); }
 }
 
-let T3 = null, GH = null, tDim = .3;
-import("./ghead.js?v=6").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; document.body.classList.add("ghok"); } }).catch(() => {});
-import("./tunnel3d.js?v=7").then(M => {
+let T3 = null, GH = null, tDim = .3; const cnt = $("#count b");
+import("./ghead.js?v=8").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; g.onCount(n => { cnt.textContent = n; }); document.body.classList.add("ghok", "glok"); } }).catch(err => console.warn("head unavailable", err));
+import("./tunnel3d.js?v=9").then(M => {
   const rooms = ST.map(s => (s.el.querySelector(".pName,.tTitle,h3,h2")?.textContent || "EMPTYHEADS").replace(/\s+/g, " ").trim().slice(0, 28));
   const t = M.create({ canvas: $("#tun3"), startPx: tTop * 1.3, endPx: tTop * 1.3 + TD * (NST - 1), TD, NST, rooms });
   if (!t) return;
   t.size(PERS); addEventListener("resize", () => t.size(PERS));
   T3 = t; $("#tun").style.display = "none"; $("#tun3").style.opacity = 1;
-}).catch(() => {});
+}).catch(err => console.warn("tunnel unavailable", err));
 
 /* ======================== HERO (3D head) ======================== */
-const track = $("#track"), h1w = $("#h1wrap"), low = $("#heroLow"), i1 = $("#inter1"), i2 = $("#inter2"), cnt = $("#count b");
-let hero = null;
+const track = $("#track"), h1w = $("#h1wrap"), low = $("#heroLow"), i1 = $("#inter1"), i2 = $("#inter2");
 function heroScroll() {
   const max = track.offsetHeight - innerHeight, p = clamp((scrollTop() - absTop(track) + (lenis ? 0 : 0)) / max);
   const y0 = absTop(track);
@@ -721,7 +708,6 @@ function heroScroll() {
   const a2 = sstep(.74, .86, pp);
   i2.style.opacity = a2;
   if (mobile) { i1.style.transform = `translateY(${((1 - sstep(.34, .46, pp)) * 6).toFixed(1)}vh)`; }
-  if (hero) hero.setProgress(pp);
 }
 onScrollFns.push(heroScroll);
 addEventListener("scroll", heroScroll, { passive: true });
@@ -731,7 +717,7 @@ const form = $("#thoughtForm"), inp = $("#thoughtIn");
 form.addEventListener("submit", e => {
   e.preventDefault();
   const v = inp.value.trim().slice(0, 32); if (!v) return;
-  if (userThoughts.length < 14 && (!hero || hero.addThought(v) || GH)) userThoughts.push(v);
+  if (userThoughts.length < 14 && (!GH || GH.addThought(v))) userThoughts.push(v);
   if (GH && !reduce) { const r = inp.getBoundingClientRect(), c = document.createElement("span"); c.className = "thChip"; c.textContent = v; document.body.appendChild(c);
     const tx = innerWidth * (innerWidth / innerHeight > 1.05 ? .66 : .5), ty = innerHeight * .42;
     c.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(1)`, opacity: 1 }, { transform: `translate(${tx - 40}px,${ty}px) scale(.2)`, opacity: 0 }],
@@ -745,9 +731,6 @@ form.addEventListener("submit", e => {
   setTimeout(function tick() {
     requestAnimationFrame(tick);
     const vh = innerHeight, tr = track.getBoundingClientRect(), ur = tun.getBoundingClientRect(), max = track.offsetHeight - vh, pp = -tr.top / max;
-    if (hero) { const inn = reduce ? 1 : sstep(-.16, .05, pp), out = reduce ? 0 : sstep(.88, 1.02, pp);
-      hero.setPose({ sc: lerp(.16, 1, inn) * lerp(1, 3, out), al: inn * (1 - out), tiles: GH ? 0 : 1 });
-      hero.setActive(tr.top < vh * 1.1 && tr.bottom > -40); }
     if (GH) { const inn = reduce ? 1 : sstep(-.16, .05, pp), out = reduce ? 0 : sstep(.88, 1.02, pp);
       const fly = sstep(.82, 1.04, pp);
       const inn2 = reduce ? 1 : sstep(-.34, -.02, pp);
@@ -756,8 +739,7 @@ form.addEventListener("submit", e => {
     const inTun = ur.top < vh * .3; body.classList.toggle("inTun", inTun);
     const r = tFrame(), en = body.classList.contains("inEn") && $("#enTrack").getBoundingClientRect().bottom > vh * 1.02;
     const tCol = inTun && r.act >= 0 ? ST[r.act].color : (inTun && lastAct >= 0 ? ST[lastAct].color : "#F4EFE7");
-    lookFrame();
-    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { const tT = sstep(tTop - vh * 1.4, tTop + vh * .2, sT); tDim += (lerp(.12, 1, tT) - tDim) * .15; T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, LOOK.yaw, LOOK.dolly, performance.now() / 1000, tDim); } }
+    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { const tT = sstep(tTop - vh * 1.4, tTop + vh * .2, sT); tDim += (lerp(.12, 1, tT) - tDim) * .15; T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, 0, 0, performance.now() / 1000, tDim); } }
     else if (!en) drawTunnel(scrollTop() * 1.3, tCol);
   }, 0);
 })();
@@ -780,20 +762,14 @@ if (!reduce) { mark.addEventListener("pointermove", e => squeeze(e.clientX)); ma
 const ready = () => document.body.classList.add("ready");
 setTimeout(ready, 1800);
 Promise.all([document.fonts.load('600 20px "Pixelify Sans"'), document.fonts.load('900 40px "Archivo"')]).catch(() => {}).then(() => ready());
-import("./hero.js").then(async M => {
+import("./vendor.js").then(V => {
   if (!reduce) {
-    lenis = new M.Lenis({ lerp: .09, wheelMultiplier: .95, smoothWheel: true, syncTouch: false });
+    lenis = new V.Lenis({ lerp: .09, wheelMultiplier: .95, smoothWheel: true, syncTouch: false });
     lenis.on("scroll", () => onScrollFns.forEach(f => f()));
     (function r(t) { lenis.raf(t); requestAnimationFrame(r); })(0);
   }
-  try {
-    const media = WORK.map(w => ({ poster: `media/${w.m}.jpg`, src: `media/${w.m}.mp4`, video: VID.has(w.m) && !mobile }));
-    hero = await M.init({ canvas: $("#glc"), stage: $("#stage"), media, mobile, reduce, onTile: i => goCase(WORK[i].m), onHover: h => { $("#dot").classList.toggle("big", h); $("#stage").classList.toggle("grab", !h); } });
-    hero.onCount(n => { cnt.textContent = n; });
-    document.body.classList.add("glok"); heroScroll();
-    window.__EH = { hero, lenis: () => lenis };
-  } catch (err) { console.warn("3D hero unavailable", err); document.body.classList.add("nogl"); }
-}).catch(err => { console.warn("hero module failed", err); document.body.classList.add("nogl"); });
+  heroScroll(); window.__EH = { lenis: () => lenis };
+}).catch(err => console.warn("smooth scroll unavailable", err));
 heroScroll();
 })();
 
@@ -827,7 +803,7 @@ heroScroll();
     a.addEventListener("focus", () => api && api.setHover(i)); a.addEventListener("blur", () => api && api.setHover(-1)); });
   menuEl.addEventListener("keydown", e => { const i = items.indexOf(document.activeElement); if (i < 0) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); } });
-  import("./entrance.js").then(async M => {
+  import("./entrance.js?v=8").then(async M => {
     setP(.3); items.forEach(a => a.tabIndex = -1);
     api = await M.init({ canvas: $("#enC"), stage, track, menu: MENU, reduce, mobile, onProgress: setP, onFrame });
     document.body.classList.add("enok");
