@@ -362,6 +362,10 @@ body.inTun .look{opacity:1;pointer-events:auto}
 .stContact form.brief{gap:16px}
 
 /* ---------- v9 fixes ---------- */
+#iris{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#tWorld{pointer-events:none!important}
+#tWorld .st.on{pointer-events:auto!important}
+#tStage{cursor:default!important}
 #tWorld .portal{display:block!important}
 #tWorld .st:not(.on){pointer-events:none!important}
 #tWorld .st:not(.stFoot):not(.stContact){background:rgba(11,11,12,.97)!important}
@@ -394,6 +398,7 @@ body.ghok #count{opacity:1}
 <div id="peek" aria-hidden="true"></div>
 <canvas id="tun" aria-hidden="true"></canvas>
 <canvas id="tun3" aria-hidden="true"></canvas>
+<canvas id="iris" aria-hidden="true"></canvas>
 <div id="lbox" hidden role="dialog" aria-modal="true" aria-label="Artwork"><div class="lbIn"><figure class="lbM"></figure><div class="lbTx"><p class="lbK"></p><h3 class="lbT"></h3><p class="lbP"></p><div class="lbX"></div></div><button class="lbC" type="button" aria-label="Close">×</button></div></div>
 <div id="gl" aria-hidden="true"><canvas id="ghc"></canvas></div>
 
@@ -594,6 +599,11 @@ WORK.forEach((w, i) => {
   const next = nx ? `<a class="more" href="#case-${nx.m}" data-case="${nx.m}">Next: ${nx.name}</a>` : `<a class="more" href="#studio" data-go="studio">Next: the studio</a>`;
   const el = mk("stCase" + (i % 2 ? " flip" : ""), `<div class="portal"></div>${gal}<div class="cIn"><p class="client">${c.client}</p><h2 class="pName">${w.name}</h2><div class="pBody"><figure class="pMain">${main}</figure><div class="pInfo"><p class="lead">${c.text}</p><ul class="scope">${c.scope.map(t => `<li>${t}</li>`).join("")}</ul>${next}</div></div></div>`);
   el.style.setProperty("--c", col); addSt(el, col, "case-" + w.m);
+  const S = ST[ST.length - 1], info = { title: w.name, kick: c.client, text: c.text, more: next };
+  S.wall = true; S.side = side;
+  S.data = { name: w.name, client: c.client, text: c.text, scope: c.scope, color: col,
+    main: { ...info, src: VID.has(w.m) ? `media/${w.m}.mp4` : `media/${w.m}.jpg`, poster: `media/${w.m}.jpg`, video: VID.has(w.m) },
+    gal: [1, 2, 3].map(n => ({ ...info, src: `media/${w.m}_${n}.jpg` })) };
 });
 addSt(mk("stTitle", `<h2 class="tTitle">What we take<br>off your head.</h2><p class="tKick">One studio. No account managers. Nothing lost between the idea and the file.</p>`), "#F4EFE7", "studio");
 [["Design", "Brand identities, posters, packaging and social. One object, one line, no committee.", ["identity", "posters", "packaging"], "#FF5E54"],
@@ -614,21 +624,20 @@ function tLayout() {
 }
 tLayout(); addEventListener("resize", tLayout); addEventListener("load", tLayout); setTimeout(tLayout, 800);
 let lastAct = -1, camZ = 0;
-let tSig = '';
+let tSig = '', tTurn = 0;
 function tFrame() {
   const nT = absTop(tun), nM = Math.max(1, tun.offsetHeight - innerHeight), sig = nT + '|' + nM; if (sig !== tSig) { tSig = sig; tLayout(); }
   const p = clamp((scrollTop() - tTop) / tMax), q = p * (NST - 1), k = Math.min(NST - 2, Math.floor(q)), f = q - k;
   camZ = (q >= NST - 1 ? TD * (NST - 1) : TD * (k + sstep(.12, .88, f))) - (mobile ? 0 : PERS * .3);
   let act = -1;
   for (let i = 0; i < NST; i++) {
-    const s = ST[i], zr = camZ - i * TD, vis = zr > -TD * 3.6 && zr < PERS * .85;
+    const s = ST[i], zr = camZ - i * TD, vis = !s.wall && zr > -TD * 3.6 && zr < PERS * .85;
+    if (Math.abs(zr + (mobile ? 0 : PERS * .3)) < TD * .3) act = i;
     if (!vis) { if (s.v) { s.el.style.visibility = "hidden"; s.el.style.display = "none"; s.v = 0; } continue; }
     if (!s.v) { s.el.style.visibility = "visible"; s.el.style.display = ""; s.v = 1; }
     s.el.style.transform = `translate3d(-50%,-50%,${zr.toFixed(1)}px)`;
-    s.el.style.opacity = (sstep(-TD * 3.6, -TD * 2, zr) * (1 - sstep(PERS * .04, PERS * .32, zr))).toFixed(3);
+    s.el.style.opacity = (sstep(-TD * 3.6, -TD * 2, zr) * (1 - sstep(PERS * .04, PERS * .32, zr)) * (1 - tTurn)).toFixed(3);
     for (const g of s.gal) { const z2 = zr + +g.dataset.z; g.style.setProperty("--fv", z2 < PERS * .9 ? "visible" : "hidden"); g.style.setProperty("--fo", (1 - sstep(PERS * .45, PERS * .88, z2)).toFixed(3)); }
-    if (Math.abs(zr) < TD * .3) act = i;
-
   }
   if (act !== lastAct) { lastAct = act;
     ST.forEach((s, i) => { const on = i === act; s.el.classList.toggle("on", on); s.vids.forEach(v => { if (on && !reduce) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }); });
@@ -637,7 +646,7 @@ function tFrame() {
   return { p, act };
 }
 const tStage = $("#tStage");
-tStage.addEventListener("click", e => { if (e.target.closest("a,button,input,textarea,label")) return; const fig = e.target.closest(".pMain,.fly"); if (fig) tapAt(fig); });
+tStage.addEventListener("click", e => { if (e.target.closest("a,button,input,textarea,label,.st.on")) return; if (!T3 || !document.body.classList.contains("inTun")) return; const m = T3.pick(e.clientX, e.clientY); if (m) openBox(m); });
 /* tap: open what you tapped — a framed work on a wall, or a music cover */
 function tapAt(fig) {
   if (!document.body.classList.contains("inTun")) return;
@@ -685,12 +694,11 @@ function drawTunnel(zW, colHex) {
 }
 
 let T3 = null, GH = null, tDim = .3; const cnt = $("#count b");
-import("./ghead.js?v=8").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; g.onCount(n => { cnt.textContent = n; }); document.body.classList.add("ghok", "glok"); } }).catch(err => console.warn("head unavailable", err));
-import("./tunnel3d.js?v=9").then(M => {
-  const rooms = ST.map(s => (s.el.querySelector(".pName,.tTitle,h3,h2")?.textContent || "EMPTYHEADS").replace(/\s+/g, " ").trim().slice(0, 28));
-  const t = M.create({ canvas: $("#tun3"), startPx: tTop * 1.3, endPx: tTop * 1.3 + TD * (NST - 1), TD, NST, rooms });
+import("./ghead.js?v=11").then(M => { const g = M.create({ canvas: $("#ghc"), mobile, pts: PTS }); if (g) { GH = g; g.onCount(n => { cnt.textContent = n; }); document.body.classList.add("ghok", "glok"); } }).catch(err => console.warn("head unavailable", err));
+import("./tunnel3d.js?v=12").then(M => {
+  const t = M.create({ canvas: $("#tun3"), stations: ST.map(s => s.wall ? { ...s.data, wall: true, side: s.side } : {}) });
   if (!t) return;
-  t.size(PERS); addEventListener("resize", () => t.size(PERS));
+  t.size(); addEventListener("resize", () => t.size());
   T3 = t; $("#tun").style.display = "none"; $("#tun3").style.opacity = 1;
 }).catch(err => console.warn("tunnel unavailable", err));
 
@@ -705,8 +713,8 @@ function heroScroll() {
   low.style.opacity = 1 - sstep(.1, .24, pp); low.style.pointerEvents = pp > .2 ? "none" : "auto";
   const a1 = sstep(.34, .46, pp) * (1 - sstep(.60, .70, pp));
   i1.style.opacity = a1; i1.style.transform = `translateY(calc(-50% + ${((1 - sstep(.34, .46, pp)) * 6).toFixed(1)}vh))`;
-  const a2 = sstep(.74, .86, pp);
-  i2.style.opacity = a2;
+  const a2 = sstep(.74, .86, pp) * (1 - sstep(.93, .99, pp));
+  i2.style.opacity = a2; $("#count").style.opacity = (1 - sstep(.9, .97, pp)).toFixed(3);
   if (mobile) { i1.style.transform = `translateY(${((1 - sstep(.34, .46, pp)) * 6).toFixed(1)}vh)`; }
 }
 onScrollFns.push(heroScroll);
@@ -725,6 +733,32 @@ form.addEventListener("submit", e => {
   inp.value = "";
 });
 
+/* ======================== EYE TRANSITION (head -> tunnel) ======================== */
+const irisC = $("#iris"), ig = irisC.getContext("2d"), glEl = $("#gl"), t3El = $("#tun3");
+let irisOn = false;
+function irisSize() { const d = Math.min(devicePixelRatio || 1, 1.5); irisC.width = innerWidth * d; irisC.height = innerHeight * d; ig.setTransform(d, 0, 0, d, 0, 0); }
+irisSize(); addEventListener("resize", irisSize);
+function setMask(el, v) { el.style.maskImage = v; el.style.webkitMaskImage = v; }
+function eyeFx(e, inHead) {
+  if (!GH || !inHead) { if (irisOn) { ig.clearRect(0, 0, innerWidth, innerHeight); irisOn = false; } setMask(glEl, ""); setMask(t3El, ""); return; }
+  if (e <= 0) { if (irisOn) { ig.clearRect(0, 0, innerWidth, innerHeight); irisOn = false; } setMask(glEl, ""); setMask(t3El, "linear-gradient(transparent,transparent)"); return; }
+  const E = GH.eye(), diag = Math.hypot(innerWidth, innerHeight), rp = 3 + Math.pow(e, 2.4) * diag, R = rp * 2.15 + 10, x = E.x, y = E.y;
+  setMask(glEl, `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, transparent ${rp.toFixed(1)}px, #000 ${(rp + 1.5).toFixed(1)}px)`);
+  setMask(t3El, `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, #000 ${rp.toFixed(1)}px, transparent ${(rp + 1.5).toFixed(1)}px)`);
+  ig.clearRect(0, 0, innerWidth, innerHeight); irisOn = true;
+  const a = 1 - sstep(.72, 1, e); if (a <= 0) return;
+  ig.save(); ig.globalAlpha = a;
+  const g = ig.createRadialGradient(x, y, rp, x, y, R);
+  g.addColorStop(0, "#2a1a08"); g.addColorStop(.08, "#c98a2b"); g.addColorStop(.45, "#6f8f3a"); g.addColorStop(.85, "#1f4a52"); g.addColorStop(1, "#050505");
+  ig.beginPath(); ig.arc(x, y, R, 0, Math.PI * 2); ig.moveTo(x + rp, y); ig.arc(x, y, rp, 0, Math.PI * 2, true); ig.fillStyle = g; ig.fill("evenodd");
+  for (let i = 0; i < 180; i++) { const an = i / 180 * 6.283 + Math.sin(i * 12.9) * .02, r0 = rp * (1.02 + (i % 3) * .03), r1 = R * (.72 + ((i * 37) % 23) / 23 * .24);
+    ig.strokeStyle = i % 2 ? "rgba(255,226,150,.28)" : "rgba(10,20,10,.35)"; ig.lineWidth = Math.max(1, R / 140);
+    ig.beginPath(); ig.moveTo(x + Math.cos(an) * r0, y + Math.sin(an) * r0); ig.lineTo(x + Math.cos(an + .03) * r1, y + Math.sin(an + .03) * r1); ig.stroke(); }
+  ig.lineWidth = Math.max(2, R * .05); ig.strokeStyle = "rgba(0,0,0,.85)"; ig.beginPath(); ig.arc(x, y, R * .985, 0, 7); ig.stroke();
+  ig.fillStyle = "rgba(255,255,255,.75)"; ig.beginPath(); ig.ellipse(x - R * .42, y - R * .42, R * .09, R * .055, -.6, 0, 7); ig.fill();
+  ig.restore();
+}
+
 /* ======================== SCROLL CHOREOGRAPHY ======================== */
 (() => {
   const body = document.body, bar = $(".bar");
@@ -732,14 +766,15 @@ form.addEventListener("submit", e => {
     requestAnimationFrame(tick);
     const vh = innerHeight, tr = track.getBoundingClientRect(), ur = tun.getBoundingClientRect(), max = track.offsetHeight - vh, pp = -tr.top / max;
     if (GH) { const inn = reduce ? 1 : sstep(-.16, .05, pp), out = reduce ? 0 : sstep(.88, 1.02, pp);
-      const fly = sstep(.82, 1.04, pp);
+      const fly = Math.sqrt(sstep(.72, .98, pp));
       const inn2 = reduce ? 1 : sstep(-.34, -.02, pp);
-      GH.setPose({ sc: lerp(.45, 1, inn2), al: inn2 * (1 - sstep(.96, 1.06, pp)), scan: sstep(.18, .78, pp), out: fly });
+      GH.setPose({ sc: lerp(.45, 1, inn2), al: inn2 * (1 - sstep(1.03, 1.06, pp)), scan: sstep(.18, .74, pp), out: fly });
+      eyeFx(reduce ? (pp > .97 ? 1 : 0) : sstep(.93, 1.03, pp), tr.top < vh && pp < 1.06);
       $("#gl").style.clipPath = reduce ? "" : `inset(${((1 - inn2) * 22).toFixed(2)}% ${((1 - inn2) * 26).toFixed(2)}% ${((1 - inn2) * 26).toFixed(2)}% ${((1 - inn2) * 26).toFixed(2)}% round ${((1 - inn2) * 36).toFixed(1)}px)`; GH.setActive(tr.top < vh * 1.6 && tr.bottom > -40); }
     const inTun = ur.top < vh * .3; body.classList.toggle("inTun", inTun);
     const r = tFrame(), en = body.classList.contains("inEn") && $("#enTrack").getBoundingClientRect().bottom > vh * 1.02;
     const tCol = inTun && r.act >= 0 ? ST[r.act].color : (inTun && lastAct >= 0 ? ST[lastAct].color : "#F4EFE7");
-    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { const tT = sstep(tTop - vh * 1.4, tTop + vh * .2, sT); tDim += (lerp(.12, 1, tT) - tDim) * .15; T3.frame(sT < tTop ? sT * 1.3 : tTop * 1.3 + camZ, tCol, 0, 0, performance.now() / 1000, tDim); } }
+    if (T3) { T3.hide(en); const sT = scrollTop(); if (!en) { const tT = sstep(tTop - vh * 1.4, tTop + vh * .2, sT); tDim += (lerp(.12, 1, tT) - tDim) * .15; const qe = sT < tTop ? Math.max(-.9, (sT - tTop) / (innerHeight * 2)) : (camZ + (mobile ? 0 : PERS * .3)) / TD; tTurn = T3.frame(qe, tCol, performance.now() / 1000, tDim); } }
     else if (!en) drawTunnel(scrollTop() * 1.3, tCol);
   }, 0);
 })();

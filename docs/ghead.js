@@ -91,6 +91,7 @@ export function create({ canvas, mobile }) {
   document.fonts.load('600 40px "Pixelify Sans"').catch(() => {}).then(() => { PHRASES.slice().sort(() => Math.random() - .5).slice(0, NW).forEach(p => addWord(p)); });
   const qInv = new THREE.Quaternion();
 
+  const EYES = [new THREE.Vector3(.33, .7, .8), new THREE.Vector3(-.33, .7, .8)], eyeW = new THREE.Vector3(), eyeP = new THREE.Vector3();
   const M = { x: 0, y: 0, tx: 0, ty: 0 }, S = { sc: 1, al: 1, scan: 0, scanT: 0, out: 0, outT: 0, on: true };
   addEventListener('pointermove', e => { M.tx = e.clientX / innerWidth - .5; M.ty = e.clientY / innerHeight - .5; }, { passive: true });
   let cx = .67, cy = .5;
@@ -106,7 +107,12 @@ export function create({ canvas, mobile }) {
     M.x += (M.tx - M.x) * .06; M.y += (M.ty - M.y) * .06; S.scan += (S.scanT - S.scan) * .08; S.out += (S.outT - S.out) * .1;
     const visH = 2 * Math.tan(cam.fov * Math.PI / 360) * CAMZ, visW = visH * cam.aspect, o = S.out * S.out;
     root.position.set((cx - .5) * visW * (1 - S.out), (.5 - cy) * visH * (1 - S.out), 0);
-    cam.position.z = CAMZ - o * (CAMZ - .6);
+    pivot.updateMatrixWorld();
+    const eL = EYES[0].clone().applyMatrix4(pivot.matrixWorld).z > EYES[1].clone().applyMatrix4(pivot.matrixWorld).z ? EYES[0] : EYES[1];
+    eyeW.copy(eL).applyMatrix4(pivot.matrixWorld);
+    const oe = o * o * (3 - 2 * o);
+    cam.position.set(0, 0, CAMZ).lerp(eyeW.clone().add(new THREE.Vector3(0, 0, .18)), oe);
+    cam.lookAt(new THREE.Vector3(0, 0, 0).lerp(eyeW, Math.min(1, oe * 1.4)));
     root.scale.setScalar(S.sc * (cam.aspect > 1.05 ? 1 : .8) * (.8 + .2 * (1 - Math.pow(1 - alive, 3))));
     pivot.rotation.set(M.y * .35 + Math.sin(t * .6) * .03, -.25 + M.x * .9 + S.scan * .7 * (1 - S.out) + Math.sin(t * .35) * .08, Math.sin(t * .5) * .025);
     pivot.position.y = Math.sin(t * .8) * .05;
@@ -117,7 +123,7 @@ export function create({ canvas, mobile }) {
     let n = 0;
     for (const w of words) { const b = Math.min(1, Math.max(0, (t - w.born) / .6)), e = Math.min(1, Math.max(0, (S.scan - w.thr) / .14)), ee = e * e;
       w.m.position.set(w.home.x * (1 - ee * .6) + Math.sin(t * .7 + w.ph) * .03, w.home.y + Math.cos(t * .6 + w.ph) * .03 + ee * 2.6, w.home.z * (1 - ee));
-      w.m.quaternion.copy(qInv); w.m.scale.setScalar(Math.max(.001, b * (1 - ee * .5))); w.m.visible = e < .98 && b > 0; if (e < .98) n++; }
+      w.m.quaternion.copy(qInv); w.m.scale.setScalar(Math.max(.001, b * (1 - ee * .5) * (1 - S.out))); w.m.visible = e < .98 && b > 0 && S.out < .6; if (e < .98) n++; }
     if (n !== lastN && onCount) { lastN = n; onCount(n); }
     R.render(scene, cam);
   })(0);
@@ -125,6 +131,7 @@ export function create({ canvas, mobile }) {
     setPose({ sc, al, scan, out = 0 }) { S.sc = Math.max(.05, sc); S.al = al; S.scanT = scan; S.outT = out; canvas.style.opacity = al > .002 ? Math.min(1, al * 2.2) : 0; },
     setActive(on) { S.on = on; },
     onCount(fn) { onCount = fn; lastN = -1; },
+    eye() { eyeP.copy(eyeW).project(cam); return { x: (eyeP.x * .5 + .5) * canvas.clientWidth, y: (-eyeP.y * .5 + .5) * canvas.clientHeight }; },
     addThought(text) { if (S.scan > .7) return false; return addWord(text, { user: true, thr: Math.min(.8, S.scan + .12 + Math.random() * .1), born: performance.now() / 1000 }); },
   };
 }
